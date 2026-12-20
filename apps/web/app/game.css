@@ -622,3 +622,173 @@ summary {
     height: 124px;
   }
 }
+.rescueCard {
+  display: block;
+  margin: 20px 0;
+  padding: 36px 5%;
+  border-radius: 22px;
+  background:
+    linear-gradient(90deg, #09162a 10%, #111835ad 54%, transparent),
+    url(/orbit.webp) right center/auto 140% no-repeat,
+    #10132a;
+  border: 1px solid #3f4f73;
+}
+.rescueCard p {
+  max-width: 420px;
+  color: #d2e2ff;
+}
+.rescueCard .tag,
+.rescue .tag {
+  color: #61f1e8;
+}
+.rescue {
+  max-width: 1440px;
+  margin: auto;
+}
+.rescue select {
+  width: auto;
+  max-width: 64vw;
+}
+.cockpit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 18px;
+}
+.cockpit > div {
+  background: #10142a;
+  border: 1px solid #303958;
+  border-radius: 20px;
+  overflow: hidden;
+  align-self: start;
+}
+.hud,
+.flightControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.hud b {
+  color: #ffda8a;
+}
+.space {
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  width: 100%;
+  background:
+    radial-gradient(ellipse at 80% 110%, #21398888, transparent 54%),
+    radial-gradient(ellipse at 20% -20%, #6929856e, transparent 60%), #050a1b;
+}
+.flightControls label {
+  margin: 0;
+  flex: 1;
+  min-width: 60px;
+  font-size: 13px;
+}
+.flightControls input,
+.instruments input {
+  accent-color: #62e6ed;
+}
+.flightControls button:first-child {
+  min-width: 135px;
+}
+.instruments {
+  padding: 22px;
+}
+.instruments .tag {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.instruments h3 {
+  margin-top: 18px;
+}
+.instruments p {
+  margin: 12px 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.instruments input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+.instruments details {
+  color: #c8c5ff;
+  margin: 20px 0;
+}
+.instruments small {
+  display: block;
+  color: #acb6d2;
+}
+.instruments button,
+.instruments a {
+  margin: 6px 0;
+  width: 100%;
+}
+.instruments .rival {
+  color: #ff9add;
+}
+.finalScore {
+  font-size: 30px;
+  font-weight: bold;
+  color: #7ceccb;
+}
+@media (max-width: 1020px) {
+  .cockpit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .rescue {
+    margin: -6px -2vw 0;
+  }
+  .rescue h2 {
+    font-size: 22px;
+    margin: 4px 0;
+  }
+  .rescue > .row {
+    margin-bottom: 9px;
+    gap: 6px;
+  }
+  .rescue .tag {
+    font-size: 10px;
+  }
+  .rescue select,
+  .rescue .pill {
+    font-size: 13px;
+    margin: 0;
+    padding: 7px;
+  }
+  .space {
+    height: clamp(280px, calc(100svh - 400px), 147vw);
+  }
+  .hud,
+  .flightControls {
+    padding: 10px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .flightControls button {
+    padding: 10px;
+  }
+  .flightControls button:first-child {
+    min-width: 110px;
+  }
+  .rescueCard {
+    background-position: 70% center;
+  }
+}
+.flightHint {
+  font-size: 13px;
+  text-align: center;
+  color: #88f6ff;
+  padding: 5px 0;
+}
+.rescue .coast {
+  width: 100%;
+  border-radius: 0;
+}

@@ -17,6 +17,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import OrbitDemo from "./orbit";
+import Rescue, { RescueCard } from "./rescue";
 import { labs, api, type User } from "./shared";
 import Lab from "./lab";
 import Campaign, { Expedition, nextMission } from "./campaign";
@@ -249,6 +250,8 @@ export default function Page() {
             user={user}
             update={setUser}
           />
+        ) : route === "rescue" ? (
+          <Rescue key={page} route={page} />
         ) : lab ? (
           <>
             <div className="row justify-between">
@@ -333,6 +336,9 @@ export default function Page() {
                     experiences, challenges and real-world skills.
                   </p>
                   <div className="row wrap">
+                    <a href="#rescue/1" className="primary">
+                      <Play size={16} /> Orbit Rescue
+                    </a>
                     <a className="primary" href="#profile">
                       Start Your Adventure <ArrowRight size={18} />
                     </a>
@@ -432,6 +438,7 @@ export default function Page() {
                 </a>
               )}
             </div>
+            <RescueCard />
             <Expedition user={user} />
             <Library user={user} />
             <div className="arcadeLinks">

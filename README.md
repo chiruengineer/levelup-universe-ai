@@ -4,6 +4,10 @@ Play. Learn. Evolve.
 [Desktop screenshot](docs/desktop.webp) · [Mobile screenshot](docs/mobile.webp)
 
 
+**Orbit Rescue** · [Desktop](docs/orbit-rescue.webp) · [Mobile](docs/orbit-mobile.webp)
+
+Open `/#rescue/1` or select Orbit Rescue. Drag to aim through three pilots and the gate, then launch. Gravity bends the route. Pause for two more course changes, rewind a miss or open Flight school for a guided route. Try Daily for a new map at midnight UTC. After docking, share a replay or race your best on this browser. Recipients need access to the same running app.
+
 Write SQL across 1,000 missions, land a spacecraft or run a five-day shop. Guests can try every lab. Create an account and save a profile before solving challenges to earn XP. Open Skill Tree to inspect progress. Topic search matches keywords against three curated lessons. No AI key, subscription or GPU is required.
 
 ## Play

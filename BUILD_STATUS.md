@@ -1,13 +1,20 @@
-# Build status — SQL campaign and arcade
+# Build status — Orbit Rescue, SQL campaign and arcade
 
-## Current release
+## Orbit Rescue
+
+- Play `/#rescue/1` as a guest or signed in. Twelve sectors progress from one gravity source to three. A deterministic daily map rotates at midnight UTC. Three burns, rewind, slow motion and a guided path support experimentation. [Desktop](docs/orbit-rescue.webp) · [Phone](docs/orbit-mobile.webp)
+- Scores reward rescuing pilots, docking quickly and conserving burns. Each burn sets velocity in a simplified 2D field. Replays encode the sector and bounded flight inputs in the URL fragment. The receiving browser recomputes the flight and score. Personal bests use browser storage shared by users of that browser profile. There is no account XP, live multiplayer or verified ranking for this mode. Private preview links require access.
+- Verified the production build, TypeScript, Biome, 27 backend tests (one existing TestClient warning) and 12 Chromium suite tests. Checks included full-rescue solutions across 12 sectors and 365 daily seeds, invalid replay rejection, phone play, rewind, redirect, record persistence and a second browser reproducing 3,886 points. Reviewed layouts at 360, 390, 768 and 1440 pixels. The local API health check passed through port 3000. External preview access and physical devices remain unverified.
+- Next milestone — observe first-time players on phones, especially whether they discover course correction and voluntarily replay. Then add server replay validation and one first-clear award per sector and daily map before offering account competition.
+
+## SQL campaign and arcade
 
 - Play opens 1,000 SQL missions built from 100 exercise patterns across ten fictional datasets. Difficulty moves from projection through joins, nested queries, windows and multi-stage ranking. Each group of ten ends with a higher-value mission. All tiers are accessible for practice.
 - SQL level rises every ten unique clears. Profile XP rises with difficulty, with one extra 5 XP award per recognized method per mission. Every SQL submission gets at most one technique classification. Repeating a paid approach adds nothing. See ARCHITECTURE.md for scoring.
 - Last burn has twelve timed or manually planned landing challenges. Market rush has twelve five-day inventory, cash and advertising challenges. Each stage has a 30 XP first-clear reward. The original experiments and quick tutorial remain available.
 - New interface elements include an orbital mission map, rank progress, touch SQL tokens, hints, output tabs, animated rewards, a flight meter and a live shop forecast. [Campaign](docs/sql-campaign.webp) · [Last burn](docs/last-burn.webp) · [Market rush](docs/market-rush.webp)
 
-## Current verification
+## Previous SQL and arcade verification
 
 - 27 backend tests passed. Every campaign prompt was unique and every reference answer passed on three fixtures with a nonempty visible target. Automated checks cover duplicate rewards, method bonuses, account isolation, SQL limits and a winning strategy for all 24 arcade stages. One existing TestClient deprecation warning remains.
 - All 9 Playwright tests passed against SQLite and again against the Docker Compose PostgreSQL stack. Chromium covered touch-sized token entry, progress, method replay, advanced navigation, both arcade modes, the legacy labs, onboarding, login and sharing.
