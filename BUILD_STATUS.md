@@ -1,5 +1,11 @@
 # Build status — Data Lens
 
+## Game recovery
+
+The shared web API client releases controls after a 12-second request timeout and reports network failures. Last Burn clips the submitted time to the impact boundary and can retry the same burn after a failed score request. Vault Breach scores imported decimal tiles exactly and uses an elapsed-time deadline across locks. Untimed practice is available. Regression checks cover score retry, the vault deadline and resubmission after invalid SQL.
+Production build, lint, TypeScript, 25 Chromium tests and 27 backend tests passed. A deliberately stalled campaign request timed out and re-enabled the editor controls.
+
+
 ## Interface and branding
 
 The product displays LevelUp Universe in its header, account screens, browser title and install manifest. The homepage leads with the SQL campaign and links directly to scanning, report comparison and the simulation. Shared surfaces, navigation states, focus styles and short route transitions apply across existing screens. Reduced-motion preferences disable the entrance animation. Existing data and feature behavior are preserved.

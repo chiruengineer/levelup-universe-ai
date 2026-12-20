@@ -35,15 +35,37 @@ export type User = {
   arcade: string[];
 };
 export async function api(path: string, data?: object) {
+  const signal = AbortSignal.timeout(12000);
+  try {
+    return await request(path, data, signal);
+  } catch (error) {
+    if (signal.aborted)
+      throw Error(
+        "This request timed out. Check your connection and try again.",
+      );
+    if (error instanceof TypeError)
+      throw Error(
+        "Could not reach the game server. Check your connection and try again.",
+      );
+    throw error;
+  }
+}
+
+async function request(
+  path: string,
+  data: object | undefined,
+  signal: AbortSignal,
+) {
   const res = await fetch(
     "/api/" + path,
     data
       ? {
           method: "POST",
+          signal,
           headers: { "Content-Type": "application/json", "X-Levelup": "1" },
           body: JSON.stringify(data),
         }
-      : { cache: "no-store" },
+      : { cache: "no-store", signal },
   );
   if (res.status === 401 && path !== "login")
     window.dispatchEvent(new Event("session-expired"));

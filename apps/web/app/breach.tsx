@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Sheet } from "./lens-data";
 
 export const cases = [
@@ -46,41 +46,68 @@ function shuffle(values: number[]) {
   }
   return pool;
 }
-const tidy = (n: number) => Number(n.toPrecision(12));
+// Use scaled integers so the same decimal tiles always give the same sum.
+const decimalPlaces = 324;
+function exact(value: number) {
+  const [coefficient, exponent = "0"] = String(value).split("e");
+  const [whole, fraction = ""] = coefficient.split(".");
+  return (
+    BigInt(whole + fraction) *
+    10n ** BigInt(decimalPlaces + Number(exponent) - fraction.length)
+  );
+}
+
+function sumTiles(values: number[]) {
+  return values.reduce((sum, value) => sum + exact(value), 0n);
+}
+
+function display(value: bigint) {
+  const digits = (value < 0n ? -value : value)
+    .toString()
+    .padStart(decimalPlaces + 1, "0");
+  const whole = digits.slice(0, -decimalPlaces);
+  const fraction = digits.slice(-decimalPlaces).replace(/0+$/, "");
+  return (value < 0n ? "-" : "") + whole + (fraction ? "." + fraction : "");
+}
 export default function Breach({ sheet, col }: { sheet: Sheet; col: number }) {
   const values = sheet.rows
     .map((r) => r[col])
-    .filter((x): x is number => typeof x === "number")
+    .filter((x): x is number => typeof x === "number" && Number.isFinite(x))
     .slice(0, 40);
   const [tiles, deal] = useState<number[]>([]),
     [links, wire] = useState<number[]>([]),
     [wave, level] = useState(1),
-    [target, setTarget] = useState(0),
+    [target, setTarget] = useState(0n),
     [phase, status] = useState("ready"),
     [time, clock] = useState(45),
     [timed, timer] = useState(true),
     [mistakes, miss] = useState(0);
+  const deadline = useRef(0);
+  const remaining = useCallback(
+    () => Math.max(0, Math.ceil((deadline.current - Date.now()) / 1000)),
+    [],
+  );
+  const lost = timed && time === 0;
   function round(w: number) {
     const deck = shuffle(values).slice(0, 12);
-    setTarget(
-      tidy(
-        deck.slice(0, Math.min(w + 1, deck.length)).reduce((a, b) => a + b, 0),
-      ),
-    );
+    setTarget(sumTiles(deck.slice(0, Math.min(w + 1, deck.length))));
     deal(shuffle(deck));
     wire([]);
     level(w);
     status("play");
   }
   useEffect(() => {
-    if (phase !== "play" || !timed) return;
-    const id = setInterval(() => clock((t) => Math.max(0, t - 1)), 1000);
+    if ((phase !== "play" && phase !== "open") || !timed || lost) return;
+    const id = setInterval(() => clock(remaining()), 100);
     return () => clearInterval(id);
-  }, [phase, timed]);
-  const lost = timed && time === 0;
+  }, [phase, timed, lost, remaining]);
   const size = Math.min(wave + 1, tiles.length);
-  const sum = tidy(links.reduce((s, j) => s + tiles[j], 0));
+  const sum = sumTiles(links.map((j) => tiles[j]));
   function tap(i: number) {
+    if (timed && !remaining()) {
+      clock(0);
+      return;
+    }
     if (links.includes(i)) {
       wire(links.filter((j) => j !== i));
       return;
@@ -88,11 +115,13 @@ export default function Breach({ sheet, col }: { sheet: Sheet; col: number }) {
     const next = [...links, i];
     wire(next);
     if (next.length === size) {
-      if (tidy(next.reduce((s, j) => s + tiles[j], 0)) === target)
+      if (sumTiles(next.map((j) => tiles[j])) === target) {
+        if (timed) clock(remaining());
         status(wave === 3 ? "won" : "open");
-      else {
+      } else {
         miss((m) => m + 1);
-        clock((t) => Math.max(0, t - 3));
+        deadline.current -= 3000;
+        if (timed) clock(remaining());
         wire([]);
       }
     }
@@ -118,7 +147,7 @@ export default function Breach({ sheet, col }: { sheet: Sheet; col: number }) {
               ? mistakes +
                 " misses · " +
                 (timed ? time + " seconds left" : "Practice complete")
-              : "Link numbers from your column to hit the exact total. Three locks. Each miss costs 3 seconds. Tap a lit number to undo."}
+              : "Link numbers from your column to hit the exact total. Three locks. The speed-run clock keeps counting between locks. Each miss costs 3 seconds. Tap a lit number to undo."}
           </p>
           <button
             type="button"
@@ -135,6 +164,7 @@ export default function Breach({ sheet, col }: { sheet: Sheet; col: number }) {
             type="button"
             className="primary"
             onClick={() => {
+              deadline.current = Date.now() + 45000;
               clock(45);
               miss(0);
               round(1);
@@ -147,7 +177,9 @@ export default function Breach({ sheet, col }: { sheet: Sheet; col: number }) {
         <>
           <h3 aria-live="polite">
             Lock {wave}/3 ·{" "}
-            {phase === "open" ? "Unlocked" : sum + " → " + target}
+            {phase === "open"
+              ? "Unlocked"
+              : display(sum) + " → " + display(target)}
           </h3>
           <p>
             Link {size} tiles · {timed ? time + "s · " : ""}
@@ -188,7 +220,10 @@ export default function Breach({ sheet, col }: { sheet: Sheet; col: number }) {
             <button
               type="button"
               className="primary"
-              onClick={() => round(wave + 1)}
+              onClick={() => {
+                if (timed && !remaining()) clock(0);
+                else round(wave + 1);
+              }}
             >
               Open next lock
             </button>

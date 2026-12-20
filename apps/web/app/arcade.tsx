@@ -97,6 +97,7 @@ export default function Arcade({ id, user, update }: Props) {
             cfg={config.flight}
             send={send}
             result={result}
+            busy={busy}
           />
         ) : (
           <Factory
@@ -147,8 +148,10 @@ function Landing({
   cfg,
   send,
   result,
+  busy,
 }: {
   cfg: Flight;
+  busy: boolean;
   send: Send;
   result?: Result;
 }) {
@@ -173,8 +176,9 @@ function Landing({
     sent.current = true;
     run(false);
     fire(true);
-    tick(ms);
-    send({ burn: ms });
+    const burn = Math.min(maxMs, Math.max(0, ms));
+    tick(burn);
+    void send({ burn });
   }
   const missed = useEffectEvent(() => brake(maxMs));
   useEffect(() => {
@@ -262,12 +266,16 @@ function Landing({
           >
             {manual || running ? "Fire brake" : "Start descent"}
           </button>
+        ) : result ? (
+          <h2>
+            {result.late ? "Missed burn" : result.speed + " m/s touchdown"}
+          </h2>
+        ) : busy ? (
+          <p role="status">Checking the burn…</p>
         ) : (
-          result && (
-            <h2>
-              {result.late ? "Missed burn" : result.speed + " m/s touchdown"}
-            </h2>
-          )
+          <button type="button" onClick={() => void send({ burn: elapsed })}>
+            Retry score
+          </button>
         )}
       </div>
       <section className="console">
