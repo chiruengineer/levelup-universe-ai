@@ -1,5 +1,9 @@
 # Build status — Data Lens
 
+## Dashboard Health Check
+
+Open /#health. Compare two CSVs, pasted tables or camera scans of matching reports. The sample is available on entry. Detailed tables use additive totals and rank category contributions by absolute movement. KPI snapshots compare one named measure at a time. Download a plain-text briefing. Check scan accuracy, equal periods, units and filters before using the results. Both reports stay in the current browser session.
+
 ## Analyst dashboard update
 
 Choose Analyze · Excel / BI after reviewing a table, CSV or dashboard scan. Tables support grouped sums or averages, ISO date comparisons, quality checks and suggested visuals. Dashboard scans support separate label and number lines with unit labels. Verify pairings manually. Recommendations use local rules. Production build, lint, type check and all seven Data Lens tests passed with generated images and a simulated camera. Physical screen capture and native Excel or Power BI workbooks remain untested.

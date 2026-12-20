@@ -472,6 +472,9 @@ export default function Lens({ entry }: { entry: string }) {
   }
   return (
     <section className="lens">
+      <a className="pill" href="#health">
+        Compare two reports ↗
+      </a>
       <div className="row justify-between wrap">
         <div>
           <div className="tag">LevelUp　/　Data Lens</div>

@@ -1,0 +1,244 @@
+.health,
+.healthCard {
+  --health-ink: #e9f4ff;
+  --health-muted: #a4b6ce;
+  --health-accent: #8df5df;
+  color: var(--health-ink);
+}
+.health {
+  max-width: 1180px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.healthHeading,
+.healthCard {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #324657;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 90% 25%, #1c524e 0%, transparent 65%),
+    linear-gradient(115deg, #101a2e, #14253a);
+  padding: clamp(20px, 4vw, 46px);
+}
+.healthHeading h1,
+.healthCard h2 {
+  margin: 10px 0;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  font-size: clamp(32px, 5vw, 62px);
+}
+.healthCard h2 {
+  font-size: clamp(25px, 4vw, 44px);
+}
+.healthHeading span,
+.healthCard span,
+.healthCard strong {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--health-accent);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.healthCard strong {
+  letter-spacing: 0;
+  margin-top: 14px;
+}
+.health p,
+.healthCard p,
+.health small,
+.health dt {
+  color: var(--health-muted);
+  margin: 6px 0;
+}
+.healthCard {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(100px, 1fr);
+  gap: 18px;
+  align-items: center;
+  margin: 20px 0;
+  transition:
+    transform 0.22s,
+    border-color 0.22s;
+}
+.healthCard:hover {
+  transform: translateY(-3px);
+  border-color: var(--health-accent);
+}
+.healthArt {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 7px;
+  height: 85px;
+  padding: 8px;
+  border-bottom: 1px solid #467c78;
+}
+.healthArt i {
+  width: 14%;
+  background: linear-gradient(#a3f9d4, #287f9c);
+  border-radius: 4px 4px 0 0;
+  height: var(--height, 35%);
+  transform-origin: bottom;
+  animation: healthBar 0.75s both;
+}
+.healthArt i:nth-child(2) {
+  --height: 50%;
+}
+.healthArt i:nth-child(3) {
+  --height: 42%;
+}
+.healthArt i:nth-child(4) {
+  --height: 70%;
+}
+.healthArt i:nth-child(5) {
+  --height: 62%;
+}
+.healthArt i:nth-child(6) {
+  --height: 96%;
+}
+.healthInputs,
+.healthResults {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 17px 0;
+}
+.healthPanel {
+  padding: clamp(15px, 2.5vw, 26px);
+  background: #10182b;
+  border: 1px solid #2a3c51;
+  border-radius: 16px;
+  min-width: 0;
+}
+.healthPanel h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.healthPanel summary {
+  margin-top: 10px;
+  color: var(--health-accent);
+  cursor: pointer;
+}
+.health label:focus-within.pill {
+  outline: 2px solid var(--health-accent);
+}
+.healthActions {
+  margin: 16px 0;
+  color: var(--health-muted);
+}
+.healthSummary label {
+  flex: 1;
+  min-width: 112px;
+}
+.healthNumber {
+  font-size: clamp(30px, 5vw, 60px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: var(--health-accent);
+  font-variant-numeric: tabular-nums;
+}
+.healthSummary dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 12px 0;
+  gap: 10px;
+}
+.healthSummary dd {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+}
+.healthDriver {
+  padding: 11px 0;
+  border-bottom: 1px solid #26394d;
+}
+.healthDriver span {
+  font-variant-numeric: tabular-nums;
+}
+.healthTrack {
+  background: #202e44;
+  border-radius: 9px;
+  height: 8px;
+  margin: 7px 0;
+  overflow: hidden;
+}
+.healthTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #4a8dd9, #89f9c6);
+  transform-origin: left;
+  animation: healthBar 0.48s both;
+}
+.healthTrack i.negative {
+  background: linear-gradient(90deg, #854fe6, #f49fbb);
+}
+.healthScan .lensVideo,
+.healthPhoto {
+  position: static;
+  height: auto;
+  max-height: 260px;
+  object-fit: contain;
+  opacity: 1;
+  margin: 10px 0;
+  border-radius: 12px;
+}
+.healthScan pre {
+  white-space: pre-wrap;
+}
+.healthHeading,
+.healthInputs,
+.healthResults {
+  animation: healthEnter 0.4s both;
+}
+.healthInputs {
+  animation-delay: 55ms;
+}
+.healthResults {
+  animation-delay: 100ms;
+}
+@keyframes healthEnter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes healthBar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@media (max-width: 670px) {
+  .healthInputs,
+  .healthResults {
+    grid-template-columns: 1fr;
+  }
+  .healthCard {
+    grid-template-columns: minmax(0, 1fr) 76px;
+  }
+  .healthArt {
+    height: 57px;
+    gap: 3px;
+  }
+  .health .row {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .health *,
+  .healthCard,
+  .healthCard * {
+    animation: none;
+    transition: none;
+  }
+}

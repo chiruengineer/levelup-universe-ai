@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import OrbitDemo from "./orbit";
 import Lens from "./lens";
+import Health, { HealthCard } from "./health";
 import Rescue, { RescueCard } from "./rescue";
 import { labs, api, type User } from "./shared";
 import Lab from "./lab";
@@ -251,6 +252,8 @@ export default function Page() {
             user={user}
             update={setUser}
           />
+        ) : route === "health" ? (
+          <Health />
         ) : route === "lens" ? (
           <Lens key={page} entry={variant} />
         ) : route === "rescue" ? (
@@ -339,7 +342,10 @@ export default function Page() {
                     experiences, challenges and real-world skills.
                   </p>
                   <div className="row wrap">
-                    <a href="#lens" className="primary">
+                    <a href="#health" className="primary">
+                      <ChartNoAxesCombined size={16} /> Health Check
+                    </a>
+                    <a href="#lens" className="pill">
                       <Database size={16} /> Scan to SQL
                     </a>
                     <a className="primary" href="#profile">
@@ -442,6 +448,7 @@ export default function Page() {
               )}
             </div>
             <Expedition user={user} />
+            <HealthCard />
             <div className="arcadeLinks">
               <a href="#lens">
                 <span>Camera　/　CSV</span>Data Lens ↗
