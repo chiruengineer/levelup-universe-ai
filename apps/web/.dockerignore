@@ -1,0 +1,10 @@
+.env*
+*.db*
+.venv
+node_modules
+.next
+*.tsbuildinfo
+test-results
+__pycache__
+.*_cache
+public/lens

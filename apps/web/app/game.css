@@ -1,0 +1,794 @@
+.expedition,
+.routeMap,
+.console,
+.arcadeLinks a {
+  border: 1px solid #343958;
+  border-radius: 22px;
+  position: relative;
+  min-width: 0;
+  background: #101426;
+  padding: 24px;
+}
+.expedition,
+.routeMap {
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(105deg, #15183b, #111a35 50%, #122248);
+  margin: 20px 0;
+}
+.expedition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 34px 5%;
+  gap: 14px;
+}
+.expedition:before,
+.routeMap:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #10112a 8%, #10132edb 39%, transparent 100%),
+    repeating-linear-gradient(90deg, #8e9bff1a 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(#8e9bff1a 0 1px, transparent 1px 40px),
+    radial-gradient(ellipse at 80% 0%, #5141ad, transparent 68%),
+    radial-gradient(#9caeff 1px, transparent 1px) 0 0/71px 51px;
+}
+.expedition h2 {
+  font-size: clamp(28px, 3.8vw, 60px);
+  margin-bottom: 8px;
+}
+.expedition p {
+  max-width: 450px;
+  margin: 12px 0 20px;
+  color: #c7cce7;
+}
+.radar {
+  width: clamp(126px, 17vw, 214px);
+  flex-shrink: 0;
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  background: radial-gradient(
+    circle at 37% 25%,
+    #7071ed,
+    #282374 50%,
+    #101234 75%
+  );
+  box-shadow:
+    inset 0 2px 8px #75ebff,
+    0 0 68px #644afa7a;
+  margin-right: 5%;
+}
+.radar span {
+  font-size: 40px;
+  font-weight: 700;
+}
+.radar small {
+  display: block;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #b8ecff;
+}
+.radar:before,
+.radar:after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  inset: -12%;
+  border: 1px dashed #97d9ffa6;
+  animation: spin 60s linear infinite;
+}
+.radar:after {
+  inset: -24%;
+  border: 1px solid #8defff47;
+  border-top: 3px solid #79fff0;
+  animation-duration: 18s;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.arcadeLinks,
+.workbench {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 18px 0;
+}
+.arcadeLinks a {
+  display: grid;
+  gap: 9px;
+  font-size: 24px;
+  font-weight: 650;
+  background: radial-gradient(at top right, #124059, transparent 73%), #111427;
+}
+.arcadeLinks a:last-child {
+  background: radial-gradient(at top right, #493055, transparent 73%), #111427;
+}
+.arcadeLinks span,
+.arcadeLinks small {
+  font-size: 14px;
+  font-weight: 500;
+  color: #b6c5e6;
+}
+.arcadeLinks span,
+.mission .tag,
+.arcade .tag {
+  color: #75ead9;
+}
+.modeBar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.modeBar a {
+  padding: 10px 14px;
+  border-radius: 11px;
+  background: #14172a;
+  font-weight: 600;
+  font-size: 14px;
+}
+.modeBar a[aria-current] {
+  background: #363069;
+  color: white;
+}
+.routeMap h2 {
+  margin: 9px 0;
+  font-size: 26px;
+}
+.routeMap h2 span {
+  color: #b9bdef;
+  font-weight: 400;
+}
+.routeControls {
+  display: flex;
+  gap: 10px;
+  max-width: 100%;
+}
+.routeControls select,
+.stage {
+  font-size: 14px;
+  padding: 10px;
+  background: #0b1027;
+  color: #e2e8ff;
+  margin: 0;
+  min-width: 0;
+}
+.stage {
+  width: 170px;
+}
+.pathway {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 22px 0 25px;
+  isolation: isolate;
+}
+.pathway:before {
+  content: "";
+  position: absolute;
+  inset: 50% 3% auto;
+  height: 2px;
+  background: linear-gradient(90deg, #68e3ff, #9478ff, #f6ca81);
+  z-index: -1;
+}
+.pathway a {
+  width: 46px;
+  height: 46px;
+  border: 1px solid #555a8d;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #14193b;
+  font-size: 14px;
+  font-weight: 700;
+  color: #e2e5ff;
+}
+.pathway a:last-child {
+  color: #ffdc91;
+  border-color: #f4bd60;
+  background: #36274a;
+}
+.pathway .won {
+  background: #113c40;
+  border-color: #39debc;
+  color: #69fdda;
+}
+.pathway a[aria-current] {
+  background: #734ce9;
+  outline: 2px solid #c8b3ff;
+  outline-offset: 4px;
+  color: white;
+  box-shadow: 0 0 27px #9670ff80;
+}
+.routeMap small,
+.brief small,
+.console small {
+  color: #afbcdb;
+}
+.brief {
+  margin: 28px 0 20px;
+}
+.brief h2 {
+  margin: 9px 0;
+}
+.brief p {
+  font-size: 18px;
+  color: #f0f3ff;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.console {
+  background: linear-gradient(145deg, #151a31, #0d1020);
+  border-radius: 18px;
+  min-width: 0;
+}
+.console b,
+.console .row {
+  font-weight: 600;
+}
+.tokens {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.tokens button,
+.tokens span,
+.console .row button:not(.primary) {
+  padding: 7px 11px;
+  font-size: 13px;
+  border-radius: 8px;
+  background: #1a203b;
+  color: #c5d4ff;
+  border: 1px solid #343b61;
+}
+.tokens button[aria-pressed="true"],
+.tokens .earned {
+  background: #143b43;
+  color: #7df4dc;
+  border-color: #349b9e;
+}
+.console textarea {
+  color: #94f4eb;
+  background: #080c1b;
+  border-left: 3px solid #7761fa;
+  font: 16px/1.65 monospace;
+  resize: vertical;
+  margin-bottom: 15px;
+}
+.console :disabled {
+  opacity: 0.55;
+}
+.dataPane .overflow-auto {
+  max-height: 340px;
+  margin-top: 10px;
+}
+.dataPane table {
+  font: 14px/1.5 monospace;
+  margin: 0;
+}
+.dataPane td,
+.dataPane th {
+  padding: 10px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+.dataPane th {
+  background: #202549;
+  position: sticky;
+  top: 0;
+}
+.dataPane tr:nth-child(even) {
+  background: #1a203680;
+}
+.hint,
+.response:not(:empty) {
+  background: #2b2341;
+  padding: 12px;
+  color: #ffdfba;
+  border-radius: 10px;
+  line-height: 1.55;
+  margin: 16px 0;
+}
+.reward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  color: #92ffdf;
+  background: linear-gradient(120deg, #123b3a, #19334a);
+  border: 1px solid #2f7a75;
+  animation: unlock 0.38s ease-out;
+  margin: 16px 0;
+}
+@keyframes unlock {
+  from {
+    transform: translateY(12px);
+    opacity: 0.3;
+    box-shadow: 0 0 28px #79fff0;
+  }
+}
+.bonus {
+  margin-top: 20px;
+  color: #bda8ff;
+  font-size: 14px;
+}
+summary {
+  cursor: pointer;
+}
+.ship {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  color: #ccffff;
+  filter: drop-shadow(0 0 6px cyan);
+}
+.ship svg {
+  transform: rotate(-45deg);
+}
+.safeZone {
+  position: absolute;
+  bottom: 16%;
+  width: 100%;
+  background: #4bfac634;
+  border-top: 2px dashed #73ffdf;
+}
+.meter {
+  position: relative;
+  margin: 20px 0;
+  height: 12px;
+  border-radius: 12px;
+  background: #343b61;
+}
+.meter div {
+  position: absolute;
+  inset: 0 0 0 auto;
+  background: #50ecbe;
+  border-radius: 4px;
+}
+.meter b {
+  position: absolute;
+  top: -4px;
+  height: 20px;
+  width: 4px;
+  background: white;
+  border-radius: 4px;
+}
+.manual {
+  width: 20px;
+  height: 20px;
+}
+.marketChart {
+  height: 176px;
+  display: flex;
+  gap: 8px;
+  margin: 20px 0 28px;
+  align-items: end;
+  background: repeating-linear-gradient(#363d5d 0 1px, transparent 1px 25%);
+}
+.marketChart > div {
+  height: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: center;
+  font-size: 14px;
+}
+.marketChart > div > div {
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(#59f1cb, #435ad0);
+  transition: height 0.4s ease;
+}
+@media (max-width: 960px) {
+  .workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pathway a {
+    height: 39px;
+    width: 39px;
+  }
+}
+@media (max-width: 650px) {
+  .console,
+  .routeMap,
+  .expedition,
+  .arcadeLinks a {
+    padding: 16px;
+  }
+  .arcadeLinks {
+    grid-template-columns: 1fr;
+  }
+  .expedition {
+    display: block;
+  }
+  .expedition p {
+    max-width: 66%;
+    font-size: 14px;
+  }
+  .expedition h2 {
+    max-width: 68%;
+  }
+  .radar {
+    position: absolute;
+    right: 3%;
+    top: 32%;
+    width: 74px;
+  }
+  .radar span {
+    font-size: 20px;
+  }
+  .radar small {
+    font-size: 9px;
+  }
+  .tag {
+    letter-spacing: 0.09em;
+  }
+  .routeControls {
+    width: 100%;
+  }
+  .routeControls select {
+    padding: 9px 4px;
+  }
+  .pathway {
+    display: grid;
+    gap: 18px 0;
+    grid-template-columns: repeat(5, 1fr);
+    justify-items: center;
+    margin: 22px 0;
+  }
+  .pathway:before {
+    inset: 19px 10% auto;
+    box-shadow: 0 57px 0 #8373d6;
+  }
+  .routeMap .link,
+  .routeMap small {
+    font-size: 12px;
+  }
+  .routeMap h2 {
+    font-size: 22px;
+  }
+  .brief p {
+    font-size: 16px;
+  }
+  .tokens button {
+    padding: 9px;
+  }
+}
+.mapPlanet {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -25% 0 -35% auto;
+  width: 58%;
+  opacity: 0.6;
+  background: url(/orbit.webp) center/cover no-repeat;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 40%,
+    #000 82%,
+    transparent
+  );
+}
+.rankStrip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #11162b;
+  padding: 12px 18px;
+  border-radius: 14px;
+  color: #dcdcff;
+  font-variant-numeric: tabular-nums;
+}
+.rankStrip small {
+  color: #a9b7d9;
+}
+.rankSteps {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+}
+.rankSteps span {
+  height: 9px;
+  background: #303654;
+  flex: 1;
+  border-radius: 4px;
+  transform: skew(-12deg);
+}
+.rankSteps .filled {
+  background: linear-gradient(120deg, #56bfef, #69f6cb);
+  box-shadow: 0 0 10px #2bdec540;
+}
+.routeControls select {
+  background: #0d1029e8;
+}
+.mission .routeMap .link {
+  color: #e1d7ff;
+}
+.reward {
+  position: relative;
+}
+.reward:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+      100deg,
+      transparent 25%,
+      #8dfff547,
+      transparent 75%
+    )
+    no-repeat;
+  background-size: 60% 100%;
+  opacity: 0;
+  animation: scan 0.85s ease-out;
+}
+@keyframes scan {
+  from {
+    background-position: -140% 0;
+    opacity: 1;
+  }
+  to {
+    background-position: 270% 0;
+    opacity: 0;
+  }
+}
+.storefront {
+  display: flex;
+  position: relative;
+  height: 105px;
+  overflow: hidden;
+  align-items: end;
+  gap: 2%;
+  padding: 0 3%;
+  margin-top: 15px;
+  border-radius: 14px 14px 0 0;
+  background:
+    radial-gradient(
+      circle at 72% 70%,
+      #ffdfab 0 17px,
+      #ff9062 18px 28px,
+      transparent 29px
+    ),
+    linear-gradient(#13182e, #553e92 60%, #ff8275);
+}
+.storefront i {
+  flex: 1;
+  background:
+    repeating-linear-gradient(0deg, #10152b 0 5px, transparent 5px 8px),
+    repeating-linear-gradient(90deg, #10152b 0 4px, #90def3 4px 6px);
+  border: 3px solid #10152b;
+  transition: opacity 0.25s;
+}
+.marketChart {
+  margin: 0 0 10px;
+  padding: 12px 0 2px;
+  height: 154px;
+}
+.marketChart .forecast > div {
+  background: linear-gradient(#c6a5ff, #6739c3);
+  box-shadow: 0 0 24px #b698ff33;
+}
+.forecastLabel {
+  display: block;
+  margin-bottom: 18px;
+}
+.descent + .meter ~ button.primary {
+  width: 100%;
+  touch-action: manipulation;
+  min-height: 52px;
+}
+@media (max-width: 650px) {
+  .rankStrip {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    font-size: 14px;
+    padding: 12px;
+  }
+  .rankSteps {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .rankStrip small {
+    font-size: 12px;
+  }
+  .mapPlanet {
+    width: 90%;
+    opacity: 0.38;
+  }
+  .routeMap .row:last-child {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .arcade .storefront {
+    height: 76px;
+  }
+  .arcade .marketChart {
+    height: 124px;
+  }
+}
+.rescueCard {
+  display: block;
+  margin: 20px 0;
+  padding: 36px 5%;
+  border-radius: 22px;
+  background:
+    linear-gradient(90deg, #09162a 10%, #111835ad 54%, transparent),
+    url(/orbit.webp) right center/auto 140% no-repeat,
+    #10132a;
+  border: 1px solid #3f4f73;
+}
+.rescueCard p {
+  max-width: 420px;
+  color: #d2e2ff;
+}
+.rescueCard .tag,
+.rescue .tag {
+  color: #61f1e8;
+}
+.rescue {
+  max-width: 1440px;
+  margin: auto;
+}
+.rescue select {
+  width: auto;
+  max-width: 64vw;
+}
+.cockpit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 18px;
+}
+.cockpit > div {
+  background: #10142a;
+  border: 1px solid #303958;
+  border-radius: 20px;
+  overflow: hidden;
+  align-self: start;
+}
+.hud,
+.flightControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.hud b {
+  color: #ffda8a;
+}
+.space {
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  width: 100%;
+  background:
+    radial-gradient(ellipse at 80% 110%, #21398888, transparent 54%),
+    radial-gradient(ellipse at 20% -20%, #6929856e, transparent 60%), #050a1b;
+}
+.flightControls label {
+  margin: 0;
+  flex: 1;
+  min-width: 60px;
+  font-size: 13px;
+}
+.flightControls input,
+.instruments input {
+  accent-color: #62e6ed;
+}
+.flightControls button:first-child {
+  min-width: 135px;
+}
+.instruments {
+  padding: 22px;
+}
+.instruments .tag {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.instruments h3 {
+  margin-top: 18px;
+}
+.instruments p {
+  margin: 12px 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.instruments input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+.instruments details {
+  color: #c8c5ff;
+  margin: 20px 0;
+}
+.instruments small {
+  display: block;
+  color: #acb6d2;
+}
+.instruments button,
+.instruments a {
+  margin: 6px 0;
+  width: 100%;
+}
+.instruments .rival {
+  color: #ff9add;
+}
+.finalScore {
+  font-size: 30px;
+  font-weight: bold;
+  color: #7ceccb;
+}
+@media (max-width: 1020px) {
+  .cockpit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .rescue {
+    margin: -6px -2vw 0;
+  }
+  .rescue h2 {
+    font-size: 22px;
+    margin: 4px 0;
+  }
+  .rescue > .row {
+    margin-bottom: 9px;
+    gap: 6px;
+  }
+  .rescue .tag {
+    font-size: 10px;
+  }
+  .rescue select,
+  .rescue .pill {
+    font-size: 13px;
+    margin: 0;
+    padding: 7px;
+  }
+  .space {
+    height: clamp(280px, calc(100svh - 400px), 147vw);
+  }
+  .hud,
+  .flightControls {
+    padding: 10px;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .flightControls button {
+    padding: 10px;
+  }
+  .flightControls button:first-child {
+    min-width: 110px;
+  }
+  .rescueCard {
+    background-position: 70% center;
+  }
+}
+.flightHint {
+  font-size: 13px;
+  text-align: center;
+  color: #88f6ff;
+  padding: 5px 0;
+}
+.rescue .coast {
+  width: 100%;
+  border-radius: 0;
+}

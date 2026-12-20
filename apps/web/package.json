@@ -1,0 +1,36 @@
+{
+  "name": "levelup",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "start": "next start",
+    "dev": "next dev --webpack",
+    "check": "tsc --noEmit",
+    "lint": "biome lint app --diagnostic-level=error",
+    "test": "playwright test",
+    "prebuild": "node scripts/lens-assets.mjs",
+    "predev": "node scripts/lens-assets.mjs"
+  },
+  "dependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@types/node": "26.6.12",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "lucide-react": "1.94.0",
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "papaparse": "5.7.2",
+    "prettier": "3.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sql.js": "1.17.0",
+    "tailwindcss": "4.3.5",
+    "tesseract.js": "6.0.1",
+    "typescript": "5.9.3"
+  }
+}
