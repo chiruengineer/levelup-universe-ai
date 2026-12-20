@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
-from sqlalchemy import delete, select, text
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
 from labs import Attempt, evaluate
@@ -56,7 +56,7 @@ async def protect(req: Request, call_next):
             return Response(
                 '{"detail":"Origin rejected"}', 403, media_type="application/json"
             )
-        auth = req.url.path in ("/api/login", "/api/register")
+        auth = req.url.path in ("/api/login", "/api/register", "/api/delete")
         with lock:
             minute = int(time.time() / 60)
             if window != minute:
@@ -70,6 +70,16 @@ async def protect(req: Request, call_next):
                     429,
                     media_type="application/json",
                 )
+        if req.method == "POST":
+            # Every application request is a small JSON object. Require a bounded frame.
+            length = req.headers.get("content-length", "")
+            if (
+                not length.isdecimal()
+                or len(length) > 6
+                or int(length) > 16384
+                or "transfer-encoding" in req.headers
+            ):
+                return JSONResponse({"detail": "Request must fit within 16 KiB."}, 413)
     res = await call_next(req)
     res.headers["Cache-Control"] = "no-store"
     logging.getLogger("uvicorn.error").info(
@@ -132,7 +142,13 @@ class Profile(BaseModel):
 
 @app.get("/api/health")
 def health(db=DB):
-    db.execute(text("select 1"))
+    db.execute(
+        select(User.id, Login.token, Reward.lab)
+        .select_from(User)
+        .outerjoin(Login, Login.uid == User.id)
+        .outerjoin(Reward, Reward.uid == User.id)
+        .limit(0)
+    )
     return {"ok": True}
 
 
@@ -160,6 +176,13 @@ def enter(a: Credentials, req: Request, res: Response, db=DB):
             raise HTTPException(401, "Invalid email or password")
         if not u:
             raise HTTPException(401, "Invalid credentials")
+    # Rotate the current browser session. Keep other devices signed in.
+    db.execute(
+        delete(Login).where(
+            (Login.token == digest(req.cookies.get("lu", "")))
+            | ((Login.uid == u.id) & (Login.expires <= int(time.time())))
+        )
+    )
     token = secrets.token_urlsafe(32)
     db.add(Login(token=digest(token), uid=u.id, expires=int(time.time()) + 604800))
     db.commit()
@@ -181,15 +204,25 @@ def save(p: Profile, u=AUTH, db=DB):
     return state(u, db)
 
 
-@app.post("/api/logout")
+class Deletion(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
 @app.post("/api/delete")
-def leave(req: Request, res: Response, u=AUTH, db=DB):
-    if req.url.path.endswith("delete"):
-        for model in [Login, Reward]:
-            db.execute(delete(model).where(model.uid == u.id))
-        db.delete(u)
-    else:
-        db.execute(delete(Login).where(Login.token == digest(req.cookies["lu"])))
+def erase(data: Deletion, res: Response, u=AUTH, db=DB):
+    try:
+        hasher.verify(u.password, data.password)
+    except VerifyMismatchError:
+        raise HTTPException(403, "Incorrect password. Account unchanged.")
+    # Session and XP rows are removed by the foreign keys in the same transaction.
+    db.delete(u)
+    db.commit()
+    res.delete_cookie("lu")
+
+
+@app.post("/api/logout")
+def leave(req: Request, res: Response, db=DB):
+    db.execute(delete(Login).where(Login.token == digest(req.cookies.get("lu", ""))))
     db.commit()
     res.delete_cookie("lu")
 
@@ -200,10 +233,13 @@ def check(a: Attempt, req: Request, db=DB):
     u = current(req, db)
     award = 0
     if result["correct"] and u and u.profile and (a.lab != "sql" or a.step == 3):
+        uid = u.id
         db.add(Reward(uid=u.id, lab=a.lab, xp=50, earned=int(time.time())))
         try:
             db.commit()
             award = 50
         except IntegrityError:
             db.rollback()
+            if not db.get(Reward, (uid, a.lab)):
+                raise HTTPException(409, "Progress changed. Refresh and try again.")
     return dict(**result, user=state(u, db), award=award)

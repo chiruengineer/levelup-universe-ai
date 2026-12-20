@@ -128,13 +128,21 @@ export default function Page() {
       msg("");
       window.scrollTo(0, 0);
     }
+    function expire() {
+      setUser(null);
+      location.hash = "login";
+    }
+    window.addEventListener("session-expired", expire);
     route();
     window.addEventListener("hashchange", route);
     api("me")
       .then(setUser)
       .catch(() => msg("API unavailable. Check the server and refresh."))
       .finally(() => setReady(true));
-    return () => window.removeEventListener("hashchange", route);
+    return () => {
+      window.removeEventListener("session-expired", expire);
+      window.removeEventListener("hashchange", route);
+    };
   }, []);
   const lab = labs.find((l) => l.id === page);
   const next =
@@ -196,9 +204,11 @@ export default function Page() {
       </nav>
       <main>
         {message && <p role="status">{message}</p>}
-        {account ? (
+        {!ready && (account || lab) ? (
+          <p role="status">Loading your session…</p>
+        ) : account ? (
           <Account
-            key={page}
+            key={page + String(Boolean(user))}
             login={page === "login"}
             user={user}
             update={setUser}
@@ -211,14 +221,14 @@ export default function Page() {
                 type="button"
                 onClick={async () => {
                   try {
-                    if (navigator.share)
-                      await navigator.share({ url: location.href });
+                    const url = new URL("/#" + lab.id, location.origin).href;
+                    if (navigator.share) await navigator.share({ url });
                     else {
-                      await navigator.clipboard.writeText(location.href);
+                      await navigator.clipboard.writeText(url);
                       msg("Link copied");
                     }
                   } catch {
-                    msg("Share the page URL from your address bar.");
+                    msg("Lab link: " + location.origin + "/#" + lab.id);
                   }
                 }}
               >
@@ -261,18 +271,49 @@ export default function Page() {
               <section className="panel">
                 <div className="tag">Curated library · No AI required</div>
                 <h2>
-                  {user?.profile ? "Welcome, " + user.profile.name : "Explore"}
+                  {user?.profile && page === "home"
+                    ? "Welcome, " + user.profile.name
+                    : "Explore"}
                 </h2>
-                {user && (
+                {user && page === "home" && (
                   <>
-                    <p>
-                      Level {user.level} · {user.xp % 100} / 100 XP to next
-                      level · {user.done.length} labs mastered
-                    </p>
-                    <progress max={100} value={user.xp % 100} />
-                    <p>
-                      <a href={"#" + next.id}>Continue with {next.title} →</a>
-                    </p>
+                    <div className="summary">
+                      <div>
+                        <b>Level {user.level}</b>
+                        <p>{user.xp} XP earned</p>
+                      </div>
+                      <div>
+                        <b>
+                          {user.done.length} / {labs.length} labs
+                        </b>
+                        <p>Challenges cleared</p>
+                      </div>
+                      <div>
+                        <b>
+                          {user.done.length === labs.length
+                            ? "Explorer unlocked"
+                            : 100 -
+                              (user.xp % 100) +
+                              " XP to level " +
+                              (user.level + 1)}
+                        </b>
+                        <progress
+                          aria-label="Level progress"
+                          max={100}
+                          value={
+                            user.done.length === labs.length
+                              ? 100
+                              : user.xp % 100
+                          }
+                        />
+                      </div>
+                    </div>
+                    <a className="primary mb-6" href={"#" + next.id}>
+                      {user.done.length === labs.length
+                        ? "Replay"
+                        : "Continue with"}{" "}
+                      {next.title} →
+                    </a>
                   </>
                 )}
                 <form
@@ -298,7 +339,7 @@ export default function Page() {
                     name="topic"
                     required
                     aria-label="Topic"
-                    placeholder="What do you want to understand today?"
+                    placeholder="Find a topic, e.g. SQL joins"
                   />
                   <button type="submit">Find</button>
                 </form>
@@ -314,7 +355,7 @@ export default function Page() {
             </div>
             <Library user={user} />
             <p>
-              Experiment freely as a guest.{" "}
+              {!user && "Experiment freely as a guest. "}
               {ready && !user && (
                 <a className="link" href="#profile">
                   Create an account to save XP.{" "}

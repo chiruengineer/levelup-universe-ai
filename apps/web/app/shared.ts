@@ -43,6 +43,10 @@ export async function api(path: string, data?: object) {
         }
       : { cache: "no-store" },
   );
+  if (res.status === 401 && path !== "login")
+    window.dispatchEvent(new Event("session-expired"));
+  if (!res.headers.get("content-type")?.includes("application/json"))
+    throw Error("Service unavailable. Please retry.");
   const value = await res.json();
   if (!res.ok)
     throw Error(

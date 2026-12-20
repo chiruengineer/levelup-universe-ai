@@ -27,7 +27,7 @@ for (const width of [360, 390, 768, 1440]) {
 }
 test("learning journey", async ({ page, browser }) => {
   const email = "qa" + Date.now() + "@example.org";
-  await page.goto("/#profile");
+  await page.goto("/?private=remove-me#profile");
   await page.getByLabel("Email").fill(email);
   const pw = page.getByLabel(/Password/);
   await pw.fill("short");
@@ -52,6 +52,8 @@ test("learning journey", async ({ page, browser }) => {
   await page.getByText("Share lab").click();
   await expect(page.getByText("Link copied")).toBeVisible();
   const url = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(url).search).toBe("");
+  expect(new URL(url).hash).toBe("#gravity");
   const guest = await browser.newPage();
   await guest.goto(url);
   await expect(guest.getByText(/Guest mode/)).toBeVisible();
@@ -80,7 +82,35 @@ test("learning journey", async ({ page, browser }) => {
   await expect(page.getByRole("status")).toContainText("+50 XP");
   await expect(page.getByText("Lv. 2 · 150 XP")).toBeVisible();
   await page.getByText("Profile", { exact: true }).click();
-  page.on("dialog", (d) => d.accept());
+  await page.getByText("Log out", { exact: true }).click();
+  await page.getByText("Log in", { exact: true }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel(/Password/).fill("example-123456");
+  await page.getByText("Sign in", { exact: true }).click();
+  await expect(page.getByText("Explorer unlocked")).toBeVisible();
+  await page.getByText("Profile", { exact: true }).click();
   await page.getByText("Delete account").click();
+  await page.getByLabel("Current password").fill("wrong-password");
+  await page.getByText("Permanently delete", { exact: true }).click();
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Account unchanged",
+  );
+  await page.getByLabel("Current password").fill("example-123456");
+  await page.getByText("Permanently delete", { exact: true }).click();
   await expect(page.getByText("Start Your Adventure")).toBeVisible();
+});
+test("guest SQL practice, error recovery and reset", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/#sql");
+  const sql = page.getByLabel("SQL query");
+  const run = page.getByText("Run query");
+  await sql.fill("select * from missing");
+  await run.click();
+  await expect(page.getByRole("status")).toContainText("Check SQL");
+  await sql.fill("select * from customers");
+  await run.click();
+  await page.getByRole("button", { name: /Next mission/ }).click();
+  await expect(page.getByLabel("Mission")).toHaveValue("1");
+  await page.getByText("Reset", { exact: true }).click();
+  await expect(page.getByLabel("Mission")).toHaveValue("0");
 });

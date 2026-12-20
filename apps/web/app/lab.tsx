@@ -135,6 +135,10 @@ export default function Lab({
               step,
             });
             update(r.user);
+            if (user && !r.user) {
+              F("Your session expired. Log in and resubmit to save XP.");
+              return;
+            }
             if (r.rows) D(r);
             F(
               !r.correct
@@ -163,13 +167,18 @@ export default function Lab({
             {id === "gravity" ? (
               <>
                 <section className="panel">
-                  <div className="sky">
+                  <div className={"sky " + planet}>
                     <span>
                       {planet} · {height} m
                     </span>
-                    <i style={{ top: 100 * (t / duration) ** 2 + "%" }} />
+                    <div className="flight">
+                      <i style={{ top: 100 * (t / duration) ** 2 + "%" }} />
+                    </div>
+                    <div className="altitude">
+                      {Math.max(0, height - (g * t * t) / 2).toFixed(1)} m left
+                    </div>
                   </div>
-                  <div className="row justify-between mt-4">
+                  <div className="row justify-between mt-4 readings">
                     <b>{t.toFixed(2)} s</b>
                     <b>{(t * g).toFixed(2)} m/s ↓</b>
                     <button
@@ -265,14 +274,33 @@ export default function Lab({
                     Keep cost at $10. Balance volume against margin, then
                     subtract marketing.
                   </p>
-                  <Range name="Unit price ($)" max={60} value={price} set={B} />
-                  <Range name="Unit cost ($)" max={30} value={cost} set={C} />
+                  <Range
+                    name="Unit price ($)"
+                    max={60}
+                    value={price}
+                    set={(n) => {
+                      A("");
+                      B(n);
+                    }}
+                  />
+                  <Range
+                    name="Unit cost ($)"
+                    max={30}
+                    value={cost}
+                    set={(n) => {
+                      A("");
+                      C(n);
+                    }}
+                  />
                   <Range
                     name="Marketing ($)"
                     min={0}
                     max={500}
                     value={marketing}
-                    set={M}
+                    set={(n) => {
+                      A("");
+                      M(n);
+                    }}
                   />
                   <label>
                     Enter your profit ($)
@@ -344,12 +372,29 @@ export default function Lab({
                       D(undefined);
                     }}
                   />
-                  {data && <Table data={data} />}
+                  {data && (
+                    <>
+                      <h4>Query result · {data.rows.length} rows</h4>
+                      <Table data={data} />
+                    </>
+                  )}
+                  {feedback.startsWith("Correct!") && step < 3 && (
+                    <button
+                      type="button"
+                      className="mt-4"
+                      onClick={() => {
+                        clear();
+                        S(step + 1);
+                      }}
+                    >
+                      Next mission →
+                    </button>
+                  )}
                 </section>
               </>
             )}
           </div>
-          <div className="row wrap">
+          <div className="row wrap actions">
             <button type="submit" className="primary">
               {id === "sql" ? "Run query" : "Check answer"}
             </button>
@@ -374,7 +419,9 @@ export default function Lab({
             {user?.done.includes(id)
               ? "Mastered · 50 XP"
               : user
-                ? "First clear · 50 XP"
+                ? id === "sql" && step < 3
+                  ? "Practice mission · Complete JOIN to earn 50 XP"
+                  : "First clear · 50 XP"
                 : "Guest mode · Play freely, sign in to earn XP."}
           </p>
         </fieldset>

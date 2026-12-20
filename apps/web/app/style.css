@@ -120,8 +120,7 @@ main {
   isolation: isolate;
   padding: 52px 0 68px;
 }
-.planet,
-.sky {
+.planet {
   background: center/contain no-repeat url(/orbit.webp);
 }
 .planet {
@@ -266,18 +265,176 @@ label {
   margin-top: 10px;
   color: #d2d4ef;
 }
-textarea {
-  font-family: monospace;
-}
+
 .labgrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .sky {
   position: relative;
   height: 300px;
-  background-size: cover;
-  border-bottom: 2px solid #aea4ff;
-  margin-bottom: 32px;
+  --air: #65d6ff;
+  --surface: #196fba;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 15px;
+  font-variant-numeric: tabular-nums;
+  background:
+    radial-gradient(
+      ellipse at bottom,
+      color-mix(in srgb, var(--surface) 60%, transparent),
+      transparent 77%
+    ),
+    radial-gradient(#bbc7ff99 0.7px, transparent 1px) 0 0/63px 51px,
+    radial-gradient(#e5fcff66 0.7px, transparent 1px) 0 0/37px 67px,
+    #080d22;
+}
+.Moon {
+  --air: #d4d9fb;
+  --surface: #737592;
+}
+.Mars {
+  --air: #ffb89e;
+  --surface: #c44a33;
+}
+.Jupiter {
+  --air: #ffdb9b;
+  --surface: #b57449;
+}
+.sky:before {
+  content: "";
+  position: absolute;
+  left: -40%;
+  width: 180%;
+  height: 95%;
+  top: 84%;
+  border-radius: 50%;
+  background:
+    linear-gradient(175deg, transparent, #090b25 26%),
+    repeating-linear-gradient(
+      178deg,
+      var(--surface),
+      var(--air) 12px,
+      var(--surface) 20px
+    );
+  border-top: 2px solid var(--air);
+  box-shadow: 0 -4px 28px var(--surface);
+}
+.sky span,
+.altitude {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.altitude {
+  top: auto;
+  bottom: 21%;
+  color: var(--air);
+}
+.flight {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  bottom: 16%;
+  width: 1px;
+  border-left: 1px dashed var(--air);
+}
+.flight:after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 14px;
+  width: 7px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #ffffff77 0 1px,
+    transparent 1px 10%
+  );
+}
+.readings {
+  font-variant-numeric: tabular-nums;
+  color: #dfeaff;
+}
+.readings button {
+  background: #493594;
+}
+.danger {
+  color: #ffb2be;
+  border-color: #874453;
+}
+h2,
+[role="status"] {
+  overflow-wrap: anywhere;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 24px 0;
+}
+.summary > div {
+  border: 1px solid #373656;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #222044, #141630);
+}
+.summary b {
+  font-size: 19px;
+}
+.summary p {
+  margin: 6px 0 0;
+}
+.summary progress {
+  display: block;
+  margin-top: 10px;
+}
+.card small {
+  padding: 4px 10px;
+  border-radius: 18px;
+  background: #0b0f22;
+  font-weight: 650;
+}
+.card .row > svg {
+  padding: 9px;
+  box-sizing: content-box;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--tone) 13%, transparent);
+}
+.card h3 svg {
+  flex-shrink: 0;
+}
+textarea {
+  font: 15px/1.6 monospace;
+  color: #bceeff;
+}
+fieldset {
+  min-width: 0;
+}
+.actions [role="status"]:not(:empty) {
+  border-left: 3px solid currentColor;
+  padding: 6px 12px;
+}
+@media (max-width: 1100px) {
+  html {
+    scroll-padding-bottom: 100px;
+  }
+}
+@media (max-width: 450px) {
+  .readings {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .readings button {
+    padding: 10px 14px;
+  }
+  .sky span,
+  .altitude {
+    font-size: 12px;
+    left: 10px;
+  }
+  .branches button {
+    min-width: 0;
+  }
 }
 .sky i {
   position: absolute;

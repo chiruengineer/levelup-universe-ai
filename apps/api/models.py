@@ -1,9 +1,21 @@
 import os
 
-from sqlalchemy import Column, ForeignKey, Integer, String, create_engine
+from sqlalchemy import Column, ForeignKey, Integer, String, create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///levelup.db"))
+
+def make_engine(url):
+    engine = create_engine(url)
+    if engine.dialect.name == "sqlite":
+
+        @event.listens_for(engine, "connect")
+        def enable_foreign_keys(connection, _):
+            connection.execute("PRAGMA foreign_keys=ON")
+
+    return engine
+
+
+engine = make_engine(os.getenv("DATABASE_URL", "sqlite:///levelup.db"))
 Session = sessionmaker(engine, expire_on_commit=False)
 Base = declarative_base()
 

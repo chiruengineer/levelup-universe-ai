@@ -19,15 +19,21 @@ class Attempt(BaseModel):
     step: int = Field(default=0, ge=0, le=3)
 
 
-def query(sql, reads):
-    with_db = sqlite3.connect(":memory:")
+def query(sql, reads, *, variation=False):
+    db = sqlite3.connect(":memory:")
     try:
-        db = with_db
         db.executescript("""CREATE TABLE customers(id INTEGER,name TEXT);
         INSERT INTO customers VALUES (1,'Ada'),(2,'Kai'),(3,'Luz');
         CREATE TABLE orders(customer_id INTEGER,total INTEGER);
         INSERT INTO orders VALUES (1,30),(2,45),(1,25),(3,10);""")
+        if variation:
+            # Test the JOIN against different names, totals and order counts.
+            db.executescript("""UPDATE customers SET name='Sol' WHERE id=1;
+            UPDATE orders SET total=18 WHERE customer_id=2;
+            INSERT INTO orders VALUES (3,32),(1,6);""")
         db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 4096)
+        db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 0)
+        db.setlimit(sqlite3.SQLITE_LIMIT_VDBE_OP, 4096)
         db.setlimit(sqlite3.SQLITE_LIMIT_COLUMN, 12)
         db.setlimit(sqlite3.SQLITE_LIMIT_EXPR_DEPTH, 24)
         end = time.monotonic() + 0.1
@@ -59,28 +65,34 @@ def query(sql, reads):
         if len(rows) > 50 or not cursor.description:
             raise HTTPException(400, "Use a SELECT returning up to 50 rows.")
         return {"columns": [x[0] for x in cursor.description], "rows": rows}
-    except (sqlite3.Error, ValueError):
+    except (sqlite3.Error, ValueError, MemoryError):
         raise HTTPException(
             400,
             "Check SQL syntax, table names and limits. Only read-only sample queries are allowed.",
         )
     finally:
-        with_db.close()
+        db.close()
 
 
 def evaluate(a):
     if a.lab == "gravity":
         g = {"Earth": 9.81, "Moon": 1.62, "Mars": 3.71, "Jupiter": 24.79}[a.planet]
         try:
+            time_s = math.sqrt(2 * a.height / g)
+            guess = float(a.answer)
             return {
-                "correct": abs(float(a.answer) - math.sqrt(2 * a.height / g)) <= 0.051
+                "correct": guess == round(time_s, 1) or abs(guess - time_s) <= 0.005
             }
         except ValueError:
             return {"correct": False}
     if a.lab == "business":
         units = max(0, 200 - 4 * a.price + a.marketing // 10)
         profit = units * (a.price - a.cost) - a.marketing
-        return {"correct": a.cost == 10 and profit >= 1700 and a.answer == str(profit)}
+        try:
+            correct = a.cost == 10 and profit >= 1700 and float(a.answer) == profit
+        except ValueError:
+            correct = False
+        return {"correct": correct}
     reads = set()
     data = query(a.answer, reads)
     expected = [
@@ -93,4 +105,11 @@ def evaluate(a):
     data["correct"] = required[a.step] <= reads and sorted(
         data["rows"], key=str
     ) == sorted(expected[a.step], key=str)
+    if data["correct"] and a.step == 3:
+        alternate = query(a.answer, set(), variation=True)
+        data["correct"] = sorted(alternate["rows"], key=str) == [
+            ("Kai", 18),
+            ("Luz", 42),
+            ("Sol", 61),
+        ]
     return data

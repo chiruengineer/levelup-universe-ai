@@ -11,6 +11,7 @@ export default function Account({
 }) {
   const [error, set] = useState(""),
     [busy, wait] = useState(false);
+  const [deleting, confirmDelete] = useState(false);
   const p = user?.profile;
   async function submit(path: string, data: object = {}) {
     wait(true);
@@ -25,6 +26,49 @@ export default function Account({
       wait(false);
     }
   }
+  if (user && deleting)
+    return (
+      <section className="panel narrow">
+        <h2>Delete account?</h2>
+        <p>
+          This permanently removes your profile, saved XP and sessions on all
+          devices.
+        </p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit("delete", Object.fromEntries(new FormData(e.currentTarget)));
+          }}
+        >
+          <label>
+            Current password
+            <input
+              required
+              autoComplete="current-password"
+              type="password"
+              name="password"
+              maxLength={128}
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <div className="row wrap mt-5">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                set("");
+                confirmDelete(false);
+              }}
+            >
+              Cancel
+            </button>
+            <button className="danger" type="submit" disabled={busy}>
+              Permanently delete
+            </button>
+          </div>
+        </form>
+      </section>
+    );
   return (
     <section className="panel narrow">
       <div className="tag">LevelUp Universe AI</div>
@@ -41,9 +85,11 @@ export default function Account({
         className="grid gap-4"
         onSubmit={(e) => {
           e.preventDefault();
+          const fields = new FormData(e.currentTarget);
+          if (user) fields.set("name", String(fields.get("name")).trim());
           submit(
             user ? "profile" : login ? "login" : "register",
-            Object.fromEntries(new FormData(e.currentTarget)),
+            Object.fromEntries(fields),
           );
         }}
       >
@@ -54,6 +100,8 @@ export default function Account({
               <input
                 required
                 name="name"
+                pattern=".*\S.*"
+                title="Enter a display name"
                 maxLength={40}
                 defaultValue={p?.name}
               />
@@ -142,10 +190,11 @@ export default function Account({
           <button
             type="button"
             disabled={busy}
-            onClick={() =>
-              confirm("Permanently erase your account and all progress?") &&
-              submit("delete")
-            }
+            className="danger"
+            onClick={() => {
+              set("");
+              confirmDelete(true);
+            }}
           >
             Delete account
           </button>
