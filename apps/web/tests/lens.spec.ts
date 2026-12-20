@@ -133,22 +133,23 @@ test("dashboard photo and follow-up printed question", async ({ page: p }) => {
     const png = await p.evaluate((text) => {
       const canvas = document.createElement("canvas");
       canvas.width = 720;
-      canvas.height = 140;
+      canvas.height = 260;
       const ctx = canvas.getContext("2d")!;
       ctx.fillStyle = "white";
-      ctx.fillRect(0, 0, 720, 140);
+      ctx.fillRect(0, 0, 720, 260);
       ctx.fillStyle = "black";
       ctx.font = "52px sans-serif";
-      ctx.fillText(text, 35, 85);
+      if (text === "Sales 540") {
+        ctx.fillText("Sales", 35, 85);
+        ctx.fillText("540", 35, 195);
+      } else ctx.fillText(text, 35, 85);
       return canvas.toDataURL().split(",")[1];
     }, line);
-    await p
-      .locator('input[accept="image/*"]')
-      .setInputFiles({
-        name: "scan.png",
-        mimeType: "image/png",
-        buffer: Buffer.from(png, "base64"),
-      });
+    await p.locator('input[accept="image/*"]').setInputFiles({
+      name: "scan.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(png, "base64"),
+    });
     if (mode === "Dashboard")
       await expect(p.locator("textarea")).toHaveValue(/Sales,540/i, {
         timeout: 20000,
@@ -160,4 +161,30 @@ test("dashboard photo and follow-up printed question", async ({ page: p }) => {
       );
   }
   await expect(p.locator("textarea")).toHaveValue(/Sales,540/i);
+  await button(p, "Analyze · Excel / BI").click();
+  await expect(p.locator(".report")).toContainText("Sales · 540");
+  await expect(p.locator(".report")).toContainText("SELECTEDVALUE");
+});
+test("analyst groups rows and adapts dashboard recommendations", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 360, height: 800 });
+  await p.goto("/#lens");
+  await p
+    .locator("textarea")
+    .fill(
+      "region,date,sales\nEast,2026-01,25\nWest,2026-02,36\nEast,2026-02,20",
+    );
+  await button(p, "Analyze · Excel / BI").click();
+  const report = p.locator(".report");
+  await expect(report).toContainText("East (45)");
+  await expect(report).toContainText("=SUM(C2:C4)");
+  await p.getByLabel("Group by").selectOption("date");
+  await expect(report).toContainText("line chart");
+  await expect(report).toContainText("2026-02 · 31");
+  await p.getByLabel("Calculation").selectOption("Average");
+  await expect(report).toContainText("AVERAGE('data'[sales])");
+  expect(await report.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
 });

@@ -105,18 +105,30 @@ export default function Capture({
           throw Error("No print detected. Move closer and avoid reflections.");
         const { table, question } = readPhoto(text);
         if (mode === "Dashboard") {
-          const metrics = text.split("\n").flatMap((line) => {
-            const match = line
-              .trim()
-              .match(/^(.+?)\s+[$₹€]?(-?[\d,]+(?:\.\d+)?)$/);
-            return match
-              ? [
-                  match[1].replaceAll(",", " ") +
-                    "," +
-                    match[2].replaceAll(",", ""),
-                ]
-              : [];
-          });
+          const metrics: string[] = [];
+          let previous = "";
+          for (const line of text
+            .split("\n")
+            .map((v) => v.trim())
+            .filter(Boolean)) {
+            const match = line.match(
+              /^(?:(.+?)\s+)?([$₹€£]?)\s*(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(%|[KMB])?$/i,
+            );
+            if (!match) {
+              previous = line;
+              continue;
+            }
+            const label = match[1] || previous;
+            previous = "";
+            if (!label) continue;
+            const unit = match[2] + (match[4] || "");
+            metrics.push(
+              label.replaceAll(",", " ") +
+                (unit ? " (" + unit + ")" : "") +
+                "," +
+                match[3].replaceAll(",", ""),
+            );
+          }
           receive(
             metrics.length ? "metric,value\n" + metrics.join("\n") : "",
             "",

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ScanLine, Layers, Play, RotateCcw } from "lucide-react";
 import { motion, useDragControls } from "motion/react";
+import Analysis from "./analysis";
 import Capture from "./capture";
 import Breach, { cases } from "./breach";
 import { sample, parseSheet, advise, query, type Sheet } from "./lens-data";
@@ -120,7 +121,7 @@ function Desk({
     )
     .slice(0, 12);
   const peak = Math.max(...bars.map((b) => Math.abs(b.value))) || 1;
-  const metric = advise(sheet, "sum", field);
+
   async function execute() {
     run(true);
     say("");
@@ -428,19 +429,7 @@ function Desk({
             </>
           )}
           {tab === "Excel / BI" && (
-            <>
-              <p>
-                Tap a column. Use row 1 for headers in Excel and name the
-                imported Power BI table data. Match the field names shown here.
-              </p>
-              {["sum", "average", "max", "count"].map((fn) => (
-                <pre key={fn}>
-                  {fn === "sum"
-                    ? metric.answer
-                    : advise(sheet, fn, field).answer}
-                </pre>
-              ))}
-            </>
+            <Analysis key={field} sheet={sheet} field={field} />
           )}
           {tab === "Vault" && <Breach key={field} sheet={sheet} col={field} />}
         </div>
@@ -587,7 +576,7 @@ export default function Lens({ entry }: { entry: string }) {
                   type="button"
                   onClick={() => project(raw, "Excel / BI")}
                 >
-                  Excel / BI
+                  Analyze · Excel / BI
                 </button>
                 <button type="button" onClick={() => project(raw, "Vault")}>
                   Play Vault

@@ -1,5 +1,9 @@
 # Build status — Data Lens
 
+## Analyst dashboard update
+
+Choose Analyze · Excel / BI after reviewing a table, CSV or dashboard scan. Tables support grouped sums or averages, ISO date comparisons, quality checks and suggested visuals. Dashboard scans support separate label and number lines with unit labels. Verify pairings manually. Recommendations use local rules. Production build, lint, type check and all seven Data Lens tests passed with generated images and a simulated camera. Physical screen capture and native Excel or Power BI workbooks remain untested.
+
 Open `/#lens` on HTTPS or localhost. Select Table, Question or Dashboard and use Camera or Photo. Review recognized text before projecting. CSV and sample data also work. Drag the panel, tilt it, tap a column to sort, or select a numeric bar to write a filter. Bars show magnitudes for up to twelve numeric entries in source order. Use Switch to 2D for a flat editor.
 
 - OCR and SQLite run locally with assets copied by npm predev and prebuild. Run npm ci first. Use English print and rectangular data with up to 300 rows and 12 columns. Optical recognition can misread labels, currency, separators and digits.

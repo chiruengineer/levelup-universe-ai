@@ -353,3 +353,38 @@
 .lensBars button:hover {
   background: #1e4168;
 }
+.report article {
+  border: 1px solid #32586d;
+  padding: 14px;
+  background: linear-gradient(135deg, #113344, #11152d);
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.report strong {
+  color: #8effeb;
+  font-size: 19px;
+}
+.report h4 {
+  font-weight: 700;
+  color: #c2b0ff;
+}
+.report label {
+  min-width: 100px;
+}
+.report select {
+  padding: 8px;
+}
+.reportBar {
+  display: grid;
+  grid-template-columns: 30% 1fr auto;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.reportBar i {
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #8261ff, #57f3e9);
+}
