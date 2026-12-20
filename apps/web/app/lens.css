@@ -1,0 +1,355 @@
+.lens {
+  max-width: 1240px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.lens h2 {
+  margin: 4px 0 14px;
+}
+.lensStage {
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  border: 1px solid #28435b;
+  padding: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 20% 25%, #123855, transparent 59%), #0c0e21;
+}
+.lensVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  opacity: 0.55;
+}
+.lensStage:not(.projected) {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 20px;
+}
+.lensStage:not(.projected) .lensVideo {
+  position: relative;
+  grid-column: 1/-1;
+  max-height: 45svh;
+  object-fit: contain;
+  opacity: 1;
+  background: #040811;
+  border-radius: 16px;
+}
+.capture,
+.review,
+.lensTools {
+  min-width: 0;
+  padding: 20px;
+  background: #0b1125f2;
+  border: 1px solid #344464;
+  border-radius: 18px;
+}
+.capture {
+  background: linear-gradient(145deg, #173e53aa, transparent), #0b1224;
+  align-self: start;
+}
+.capture::before {
+  content: "⌗";
+  display: grid;
+  place-items: center;
+  height: 140px;
+  font: 100px/1 monospace;
+  color: #7df6ff;
+  text-shadow: 0 0 30px #39e2ff;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0 7px,
+    #43fbff11 7px 8px
+  );
+  border: 1px dashed #54b8cb;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+.streaming .capture:before,
+.lensStage:has(img) .capture:before {
+  display: none;
+}
+.lens button,
+.lens .pill {
+  padding: 10px 13px;
+  font-size: 14px;
+  margin: 3px 0;
+}
+.lens label:focus-within.pill {
+  outline: 2px solid cyan;
+}
+.lens label {
+  font-size: 14px;
+  color: #dbe6ff;
+  display: block;
+}
+.lens label.pill {
+  display: inline-flex;
+}
+.lens p,
+.lens [role="status"] {
+  font-size: 15px;
+  color: #c5d5ed;
+  margin: 12px 0;
+}
+.lens [role="alert"] {
+  color: #ffaa8f;
+}
+.lensTabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.lensTabs button {
+  flex: 1;
+  white-space: nowrap;
+  padding: 10px 7px;
+}
+.lens [aria-pressed="true"] {
+  background: #154157;
+  color: #83ffef;
+  border-color: #4ddfe0;
+}
+.lensCols {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 26px;
+  margin-top: 16px;
+}
+.lensCols > * {
+  min-width: 0;
+}
+.lensCols label {
+  flex: 1;
+}
+.lensCols .row {
+  background: #080e20df;
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+.lensGrid {
+  overflow: auto;
+  max-height: 330px;
+  font: 15px/1.6 monospace;
+}
+.lensGrid table {
+  margin: 0;
+  white-space: nowrap;
+}
+.lensGrid th {
+  position: sticky;
+  top: 0;
+  background: #0a1e30;
+  z-index: 1;
+}
+.lensGrid td,
+.lensGrid th {
+  border-color: #6ae2ff38;
+  padding: 7px 9px;
+}
+.lensGrid .focusCell {
+  background: #36fffe15;
+  color: #84fcee;
+}
+.lensGrid tr:hover {
+  background: #528ec640;
+}
+.projection {
+  perspective: 840px;
+  padding: 38px 14px;
+  position: relative;
+  background:
+    repeating-linear-gradient(90deg, #5aeaf713 0 1px, transparent 1px 36px),
+    repeating-linear-gradient(0deg, #5aeaf713 0 1px, transparent 1px 36px);
+}
+.projection:after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 10px;
+  height: 17px;
+  border: 1px solid #62efff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 24px #21c7fa,
+    inset 0 0 16px #21c7fa;
+  z-index: -1;
+}
+.lift {
+  background: #081528;
+  border-radius: 15px;
+  border: 1px solid #315172;
+  padding: 12px;
+}
+.projection .lift {
+  background: linear-gradient(120deg, #042b3af0, #091531da);
+  border-color: #73f5ff;
+  box-shadow:
+    0 0 30px #16deff44,
+    inset 0 0 28px #72fff51a;
+  animation: materialize 0.7s ease-out;
+}
+.grip {
+  padding: 9px 0;
+  cursor: move;
+  touch-action: none;
+}
+.flatLens .grip {
+  cursor: auto;
+  touch-action: auto;
+}
+.lens pre,
+.lens code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: #acf3ff;
+  background: #060c1e;
+  padding: 12px;
+  display: block;
+  margin: 10px 0;
+  border-radius: 9px;
+  max-height: 240px;
+  overflow: auto;
+}
+.lens summary {
+  cursor: pointer;
+  margin-top: 12px;
+}
+.lens .stopCam {
+  float: right;
+  margin-left: 9px;
+}
+.nodes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  height: 230px;
+  place-items: center;
+  margin: 10px 0;
+  background: radial-gradient(#564db85e, transparent 73%);
+}
+.nodes svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  pointer-events: none;
+}
+.nodes button {
+  position: relative;
+  border-radius: 16px;
+  padding: 5px;
+  min-height: 50px;
+  width: 90%;
+  max-height: 70px;
+  overflow: auto;
+}
+.nodes button[aria-pressed="true"] {
+  box-shadow: 0 0 20px #5affea77;
+}
+@keyframes materialize {
+  from {
+    opacity: 0;
+    translate: 0 55px;
+    scale: 0.72;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@media (min-width: 1050px) {
+  .arcadeLinks:has(a[href="#lens"]) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 1050px) {
+  .lensStage:not(.projected),
+  .lensCols {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+  .capture:before {
+    height: 70px;
+    font-size: 54px;
+  }
+  .lensStage,
+  .capture,
+  .review,
+  .lensTools {
+    padding: 12px;
+  }
+  .projection {
+    padding: 25px 5px 36px;
+  }
+  .lensGrid {
+    max-height: 255px;
+  }
+  .lens button,
+  .lens .pill {
+    font-size: 13px;
+    padding: 10px 8px;
+  }
+  .lensTabs button {
+    padding: 10px 4px;
+  }
+  .lens .row {
+    gap: 7px;
+  }
+  .lensStage {
+    border-radius: 15px;
+  }
+  .lift {
+    padding: 5px;
+  }
+  .lens input,
+  .lens textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .projection .lift {
+    animation: none;
+  }
+}
+.projected > .row > .tag {
+  background: #091329;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: #94ffed;
+}
+.lensBars {
+  display: flex;
+  overflow: auto;
+  gap: 5px;
+}
+.lensBars button {
+  flex: 1;
+  min-width: 44px;
+  padding: 4px;
+  background: transparent;
+  flex-direction: column;
+  justify-content: end;
+  border: 0;
+  gap: 4px;
+  font: 12px monospace;
+  color: #a8faff;
+}
+.lensBars i {
+  width: 80%;
+  background: linear-gradient(#71ffe4, #305fc9);
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 0 9px #4edcff55;
+}
+.lensBars button:hover {
+  background: #1e4168;
+}

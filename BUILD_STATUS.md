@@ -1,4 +1,12 @@
-# Build status — Orbit Rescue, SQL campaign and arcade
+# Build status — Data Lens
+
+Open `/#lens` on HTTPS or localhost. Select Table, Question or Dashboard and use Camera or Photo. Review recognized text before projecting. CSV and sample data also work. Drag the panel, tilt it, tap a column to sort, or select a numeric bar to write a filter. Bars show magnitudes for up to twelve numeric entries in source order. Use Switch to 2D for a flat editor.
+
+- OCR and SQLite run locally with assets copied by npm predev and prebuild. Run npm ci first. Use English print and rectangular data with up to 300 rows and 12 columns. Optical recognition can misread labels, currency, separators and digits.
+- The camera effect is a screen overlay with manual positioning. Dashboard recognition extracts visible text and simple label/value pairs. Excel and Power BI help generates formula examples assuming normalized headers and a data table. Hidden measures, native workbook files and spatial tracking remain outside this release.
+- Chat uses fixed calculations on whole columns. Practice questions last for the current workspace. Queries use a single data table and run in disposable workers. Analyst files at `/#lens/cases` compares query results across five fictional days. Vault Breach at `/#lens/vault` offers three timed or untimed arithmetic locks. Both modes are local practice without account XP.
+- Verified production build, lint, TypeScript, 27 backend tests and 18 Playwright tests. Chromium used a simulated camera and generated printed samples. The preview host answered on port 3000. Physical phone and external gateway checks remain pending.
+- Next milestone — test angled paper, reflections, permissions and camera stop behavior on iOS and Android, then add user-controlled cropping and perspective correction.
 
 ## Orbit Rescue
 

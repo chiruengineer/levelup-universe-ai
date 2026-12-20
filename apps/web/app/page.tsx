@@ -17,6 +17,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import OrbitDemo from "./orbit";
+import Lens from "./lens";
 import Rescue, { RescueCard } from "./rescue";
 import { labs, api, type User } from "./shared";
 import Lab from "./lab";
@@ -250,6 +251,8 @@ export default function Page() {
             user={user}
             update={setUser}
           />
+        ) : route === "lens" ? (
+          <Lens key={page} entry={variant} />
         ) : route === "rescue" ? (
           <Rescue key={page} route={page} />
         ) : lab ? (
@@ -336,8 +339,8 @@ export default function Page() {
                     experiences, challenges and real-world skills.
                   </p>
                   <div className="row wrap">
-                    <a href="#rescue/1" className="primary">
-                      <Play size={16} /> Orbit Rescue
+                    <a href="#lens" className="primary">
+                      <Database size={16} /> Scan to SQL
                     </a>
                     <a className="primary" href="#profile">
                       Start Your Adventure <ArrowRight size={18} />
@@ -438,8 +441,25 @@ export default function Page() {
                 </a>
               )}
             </div>
-            <RescueCard />
             <Expedition user={user} />
+            <div className="arcadeLinks">
+              <a href="#lens">
+                <span>Camera　/　CSV</span>Data Lens ↗
+                <small>
+                  Lift tables off the page. Run SQL and get Excel or DAX
+                  formulas.
+                </small>
+              </a>
+              <a href="#lens/cases">
+                <span>Story　/　SQL</span>Analyst files ↗
+                <small>Five days to diagnose a revenue collapse.</small>
+              </a>
+              <a href="#lens/vault">
+                <span>Speed run　/　45s</span>Vault Breach ↗
+                <small>Crack three locks using real data.</small>
+              </a>
+            </div>
+            <RescueCard />
             <Library user={user} />
             <div className="arcadeLinks">
               <a href="#gravity/arcade">
