@@ -1,8 +1,9 @@
 import "@fontsource-variable/space-grotesk";
 import "./style.css";
 import "./game.css";
+import "./theme.css";
 export const metadata = {
-  title: "LevelUp Universe AI • Play. Learn. Evolve.",
+  title: "LevelUp Universe • Play. Learn. Evolve.",
   description: "Interactive labs in science, business and technology.",
   icons: { icon: "/levelup.svg" },
 };

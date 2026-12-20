@@ -1,4 +1,4 @@
-# LevelUp Universe AI
+# LevelUp Universe
 
 Play. Learn. Evolve.
 [Desktop screenshot](docs/desktop.webp) · [Mobile screenshot](docs/mobile.webp)

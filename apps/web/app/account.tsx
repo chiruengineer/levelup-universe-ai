@@ -71,7 +71,7 @@ export default function Account({
     );
   return (
     <section className="panel narrow">
-      <div className="tag">LevelUp Universe AI</div>
+      <div className="tag">LevelUp Universe</div>
       <h2>
         {user
           ? p

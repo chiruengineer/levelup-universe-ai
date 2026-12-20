@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   House,
   Compass,
@@ -164,6 +164,26 @@ export default function Page() {
       window.removeEventListener("hashchange", route);
     };
   }, []);
+  const surface = useRef<HTMLElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Restart the entrance motion on navigation.
+  useEffect(() => {
+    if (!surface.current?.animate) return;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (preference.matches) return;
+    const transition = surface.current.animate(
+      [
+        { opacity: 0.65, translate: "0 7px" },
+        { opacity: 1, translate: "0 0" },
+      ],
+      { duration: 230, easing: "cubic-bezier(.2,.75,.3,1)" },
+    );
+    const cancel = () => transition.cancel();
+    preference.addEventListener("change", cancel);
+    return () => {
+      cancel();
+      preference.removeEventListener("change", cancel);
+    };
+  }, [page]);
   const [route, variant] = page.split("/");
   const lab = labs.find((l) => l.id === route);
   const number =
@@ -195,11 +215,11 @@ export default function Page() {
     page === "profile" || page === "login" || (user && !user.profile);
   return (
     <>
-      <header>
+      <header className="appHeader">
         <a href="#home" className="logo">
           <span className="mark">Λ</span>
           <span>
-            LevelUp <em>Universe AI</em>
+            LevelUp <em>Universe</em>
           </span>
         </a>
         <div className="row">
@@ -222,14 +242,19 @@ export default function Page() {
           )}
         </div>
       </header>
-      <nav>
+      <nav className="appNav" aria-label="Main navigation">
         {nav.map(([key, title, Icon]) => (
           <a
             key={key}
             href={"#" + (key === "play" ? "sql/" + nextMission(user) : key)}
             aria-current={
               key === page ||
-              (key === "play" && lab) ||
+              (key === "play" &&
+                (lab ||
+                  route === "rescue" ||
+                  (route === "lens" && Boolean(variant)))) ||
+              (key === "explore" &&
+                (route === "health" || (route === "lens" && !variant))) ||
               (key === "profile" && account)
                 ? "page"
                 : undefined
@@ -241,7 +266,7 @@ export default function Page() {
         ))}
         <small>Play. Learn. Evolve.</small>
       </nav>
-      <main>
+      <main className="appMain" ref={surface}>
         {message && <p role="status">{message}</p>}
         {!ready && (account || lab) ? (
           <p role="status">Loading your session…</p>
@@ -329,32 +354,36 @@ export default function Page() {
               <section className="hero">
                 <OrbitDemo />
                 <div className="copy">
-                  <div className="tag">✦　Play. Learn. Evolve.</div>
+                  <div className="tag heroLabel">
+                    <Orbit size={16} /> Interactive learning
+                  </div>
                   <h1>
-                    Your curiosity.
+                    Learn by doing.
                     <br />
-                    Your universe.
-                    <br />
-                    <strong>Your next level.</strong>
+                    <strong>Play with data.</strong>
                   </h1>
                   <p>
-                    Turn anything you want to understand into interactive
-                    experiences, challenges and real-world skills.
+                    Investigate a business mystery, run SQL on a scanned table,
+                    or fly a rescue mission through a gravity field.
                   </p>
-                  <div className="row wrap">
-                    <a href="#health" className="primary">
+                  <div className="row wrap heroActions">
+                    <a href={"#sql/" + nextMission(user)} className="primary">
+                      <Gamepad2 size={18} /> Play SQL campaign
+                    </a>
+                    <a href="#health" className="pill">
                       <ChartNoAxesCombined size={16} /> Health Check
                     </a>
                     <a href="#lens" className="pill">
                       <Database size={16} /> Scan to SQL
                     </a>
-                    <a className="primary" href="#profile">
-                      Start Your Adventure <ArrowRight size={18} />
-                    </a>
+
                     <a className="pill" href="#gravity">
                       <Play size={15} /> Try a Simulation
                     </a>
                   </div>
+                  <a className="heroAccount link" href="#profile">
+                    Start Your Adventure <ArrowRight size={15} />
+                  </a>
                 </div>
               </section>
             ) : (
@@ -439,7 +468,7 @@ export default function Page() {
                 </form>
               </section>
             )}
-            <div className="row justify-between">
+            <div className="row justify-between sectionTitle">
               <h2>Learning worlds</h2>
               {page === "home" && (
                 <a className="link" href="#explore">
@@ -449,8 +478,9 @@ export default function Page() {
             </div>
             <Expedition user={user} />
             <HealthCard />
-            <div className="arcadeLinks">
+            <div className="arcadeLinks labShortcuts">
               <a href="#lens">
+                <Database size={22} aria-hidden="true" />
                 <span>Camera　/　CSV</span>Data Lens ↗
                 <small>
                   Lift tables off the page. Run SQL and get Excel or DAX
@@ -458,10 +488,12 @@ export default function Page() {
                 </small>
               </a>
               <a href="#lens/cases">
+                <ChartNoAxesCombined size={22} aria-hidden="true" />
                 <span>Story　/　SQL</span>Analyst files ↗
                 <small>Five days to diagnose a revenue collapse.</small>
               </a>
               <a href="#lens/vault">
+                <LockKeyhole size={22} aria-hidden="true" />
                 <span>Speed run　/　45s</span>Vault Breach ↗
                 <small>Crack three locks using real data.</small>
               </a>

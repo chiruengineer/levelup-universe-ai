@@ -1,5 +1,12 @@
 # Build status — Data Lens
 
+## Interface and branding
+
+The product displays LevelUp Universe in its header, account screens, browser title and install manifest. The homepage leads with the SQL campaign and links directly to scanning, report comparison and the simulation. Shared surfaces, navigation states, focus styles and short route transitions apply across existing screens. Reduced-motion preferences disable the entrance animation. Existing data and feature behavior are preserved.
+
+Production build, lint, TypeScript and all 22 Chromium browser tests passed. Reviewed views at 390, 768 and 1440 pixels. The preview server responded on the configured port from the cloud machine.
+
+
 ## Dashboard Health Check
 
 Open /#health. Compare two CSVs, pasted tables or camera scans of matching reports. The sample is available on entry. Detailed tables use additive totals and rank category contributions by absolute movement. KPI snapshots compare one named measure at a time. Download a plain-text briefing. Check scan accuracy, equal periods, units and filters before using the results. Both reports stay in the current browser session.
