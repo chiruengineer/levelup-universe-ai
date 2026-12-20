@@ -3,19 +3,19 @@ export const labs = [
     id: "gravity",
     title: "Gravity Lab",
     subject: "Science",
-    description: "Drop a probe across four worlds.",
+    description: "Study free fall. Master a single braking pulse.",
   },
   {
     id: "business",
     title: "Business Tycoon",
     subject: "Business",
-    description: "Turn a small factory into a profit.",
+    description: "Balance pricing, inventory and shifting demand.",
   },
   {
     id: "sql",
     title: "SQL Playground",
     subject: "Technology",
-    description: "Find the story inside two tables.",
+    description: "From SELECT to analytical windows.",
   },
 ];
 export type User = {
@@ -31,6 +31,8 @@ export type User = {
   xp: number;
   level: number;
   done: string[];
+  clears: number[];
+  arcade: string[];
 };
 export async function api(path: string, data?: object) {
   const res = await fetch(

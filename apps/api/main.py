@@ -9,13 +9,15 @@ from threading import Lock
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Path, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
+import arcade
+import campaign
 from labs import Attempt, evaluate
 from models import Login, Reward, Session, User
 
@@ -117,11 +119,21 @@ def state(u, db):
         select(Reward).where(Reward.uid == u.id).order_by(Reward.earned)
     ).all()
     xp = sum(r.xp for r in rewards)
+    clears = [
+        int(r.lab.split("/")[1])
+        for r in rewards
+        if r.lab.startswith("sql/") and r.lab.count("/") == 1
+    ]
+    done = [r.lab for r in rewards if "/" not in r.lab]
+    if len(clears) >= 10 and "sql" not in done:
+        done.append("sql")
     return {
+        "clears": clears,
+        "arcade": [r.lab for r in rewards if r.lab.startswith(("flight/", "venture/"))],
         "profile": json.loads(u.profile) if u.profile else None,
         "xp": xp,
         "level": 1 + xp // 100,
-        "done": [r.lab for r in rewards],
+        "done": done,
     }
 
 
@@ -243,3 +255,66 @@ def check(a: Attempt, req: Request, db=DB):
             if not db.get(Reward, (uid, a.lab)):
                 raise HTTPException(409, "Progress changed. Refresh and try again.")
     return dict(**result, user=state(u, db), award=award)
+
+
+def payout(req, db, correct, rewards):
+    """A separate unique ledger entry for each clear and method."""
+    u = current(req, db)
+    award = 0
+    if correct and u and u.profile:
+        uid = u.id
+        for key, amount in rewards:
+            if db.get(Reward, (uid, key)):
+                continue
+            try:
+                with db.begin_nested():
+                    db.add(Reward(uid=uid, lab=key, xp=amount, earned=int(time.time())))
+                award += amount
+            except IntegrityError:
+                if not db.get(Reward, (uid, key)):
+                    raise HTTPException(409, "Refresh and retry.")
+        db.commit()
+    return {"award": award, "user": state(u, db)}
+
+
+@app.get("/api/campaign/{number}")
+def mission(req: Request, number: int = Path(ge=1, le=campaign.TOTAL), db=DB):
+    user = current(req, db)
+    methods = (
+        []
+        if not user
+        else [
+            key.split("/")[-1]
+            for key in db.scalars(
+                select(Reward.lab).where(
+                    Reward.uid == user.id, Reward.lab.like(f"sql/{number}/%")
+                )
+            )
+        ]
+    )
+    return dict(**campaign.brief(number), methods=methods)
+
+
+@app.post("/api/campaign")
+def submit_sql(a: campaign.Submission, req: Request, db=DB):
+    result = campaign.grade(a)
+    key = f"sql/{a.number}"
+    method = result.get("method")
+    rewards = [(key, campaign.points(a.number))]
+    if method and method != "Direct":
+        rewards.append((key + "/" + method, 5))
+    return {**result, **payout(req, db, result["correct"], rewards)}
+
+
+@app.get("/api/arcade/{stage}")
+def stage_info(stage: int = Path(ge=1, le=12)):
+    return {"flight": arcade.flight(stage), "venture": arcade.market(stage)}
+
+
+@app.post("/api/arcade")
+def play(a: arcade.Flight | arcade.Venture, req: Request, db=DB):
+    result = arcade.score(a)
+    return {
+        **result,
+        **payout(req, db, result["correct"], [(f"{a.game}/{a.stage}", 30)]),
+    }

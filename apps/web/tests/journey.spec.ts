@@ -72,6 +72,7 @@ test("learning journey", async ({ page, browser }) => {
   await expect(page.getByRole("status")).toContainText("+50 XP");
   await page.getByText("Explore", { exact: true }).click();
   await page.getByText("SQL Playground", { exact: true }).click();
+  await page.getByText("Quick tutorial", { exact: false }).click();
   await page.getByLabel("Mission").selectOption("3");
   await page
     .getByLabel("SQL query")
@@ -101,7 +102,7 @@ test("learning journey", async ({ page, browser }) => {
 });
 test("guest SQL practice, error recovery and reset", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/#sql");
+  await page.goto("/#sql/tutorial");
   const sql = page.getByLabel("SQL query");
   const run = page.getByText("Run query");
   await sql.fill("select * from missing");

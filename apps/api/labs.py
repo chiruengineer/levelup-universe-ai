@@ -19,18 +19,28 @@ class Attempt(BaseModel):
     step: int = Field(default=0, ge=0, le=3)
 
 
-def query(sql, reads, *, variation=False):
+def query(sql, reads, *, variation=False, tables=None, features=None):
     db = sqlite3.connect(":memory:")
     try:
-        db.executescript("""CREATE TABLE customers(id INTEGER,name TEXT);
-        INSERT INTO customers VALUES (1,'Ada'),(2,'Kai'),(3,'Luz');
-        CREATE TABLE orders(customer_id INTEGER,total INTEGER);
-        INSERT INTO orders VALUES (1,30),(2,45),(1,25),(3,10);""")
-        if variation:
-            # Test the JOIN against different names, totals and order counts.
-            db.executescript("""UPDATE customers SET name='Sol' WHERE id=1;
-            UPDATE orders SET total=18 WHERE customer_id=2;
-            INSERT INTO orders VALUES (3,32),(1,6);""")
+        if tables:
+            # Names and columns come only from the trusted catalog.
+            for table, source in tables.items():
+                cols = source["columns"]
+                db.execute(f"CREATE TABLE {table} ({','.join(cols)})")
+                db.executemany(
+                    f"INSERT INTO {table} VALUES ({','.join('?' for _ in cols)})",
+                    source["rows"],
+                )
+        else:
+            db.executescript("""CREATE TABLE customers(id INTEGER,name TEXT);
+            INSERT INTO customers VALUES (1,'Ada'),(2,'Kai'),(3,'Luz');
+            CREATE TABLE orders(customer_id INTEGER,total INTEGER);
+            INSERT INTO orders VALUES (1,30),(2,45),(1,25),(3,10);""")
+            if variation:
+                # Test the JOIN against different names, totals and order counts.
+                db.executescript("""UPDATE customers SET name='Sol' WHERE id=1;
+                UPDATE orders SET total=18 WHERE customer_id=2;
+                INSERT INTO orders VALUES (3,32),(1,6);""")
         db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, 4096)
         db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 0)
         db.setlimit(sqlite3.SQLITE_LIMIT_VDBE_OP, 4096)
@@ -41,19 +51,53 @@ def query(sql, reads, *, variation=False):
 
         db.setlimit(sqlite3.SQLITE_LIMIT_COMPOUND_SELECT, 4)
 
-        def allow(action, table, col, *_):
+        allowed_tables = set(tables) if tables else {"customers", "orders"}
+        functions = {
+            "sum",
+            "count",
+            "avg",
+            "min",
+            "max",
+            "round",
+            "row_number",
+            "rank",
+            "dense_rank",
+            "lag",
+            "lead",
+            "first_value",
+            "last_value",
+            "coalesce",
+            "ifnull",
+            "nullif",
+            "abs",
+            "upper",
+            "lower",
+            "length",
+            "substr",
+        }
+
+        def allow(action, table, col, schema, source):
+            if features is not None:
+                if action == sqlite3.SQLITE_FUNCTION:
+                    features.add(col)
+                if source:
+                    features.add("nested")
             if action == sqlite3.SQLITE_READ:
                 reads.add(table)
             ok = (
                 action == sqlite3.SQLITE_SELECT
                 or action == sqlite3.SQLITE_READ
-                and table in ("customers", "orders")
+                and table in allowed_tables
                 or action == sqlite3.SQLITE_FUNCTION
-                and col in ("sum", "count", "avg", "min", "max")
+                and col in functions
             )
             return sqlite3.SQLITE_OK if ok else sqlite3.SQLITE_DENY
 
         db.set_authorizer(allow)
+        if features is not None:
+            plan = db.execute("EXPLAIN QUERY PLAN " + sql).fetchall()
+            if any("SUBQUERY" in row[3] for row in plan):
+                features.add("nested")
         cursor = db.execute(sql)
         rows = cursor.fetchmany(51)
         if any(

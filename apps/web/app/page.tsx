@@ -19,6 +19,8 @@ import {
 import OrbitDemo from "./orbit";
 import { labs, api, type User } from "./shared";
 import Lab from "./lab";
+import Campaign, { Expedition, nextMission } from "./campaign";
+import Arcade from "./arcade";
 import Account from "./account";
 
 const nav = [
@@ -39,7 +41,9 @@ function Library({ user }: { user: User | null }) {
             <div className="row justify-between">
               <Icon size={26} />
               <small>
-                {user?.done.includes(l.id) ? "✓ Complete" : "+50 XP"}
+                {i === 2
+                  ? (user?.clears.length || 0) + " / 1,000"
+                  : "12 stages"}
               </small>
             </div>
             <div className="tag">{l.subject}</div>
@@ -69,7 +73,10 @@ function Skills({ user }: { user: User | null }) {
   return (
     <>
       <h2>Skill tree</h2>
-      <p>Master one challenge per branch. Each first clear earns 50 XP.</p>
+      <p>
+        Clear each lab’s introductory challenge to unlock Explorer. Ten campaign
+        clears also unlock the SQL branch.
+      </p>
       <section className="panel center">
         <div className="branches">
           {nodes.map((n, i) => {
@@ -95,11 +102,21 @@ function Skills({ user }: { user: User | null }) {
           })}
         </div>
         <h3>{l.title}</h3>
+        {selected === 2 ? (
+          <p>{user?.clears.length || 0} / 1,000 SQL missions</p>
+        ) : selected < 2 ? (
+          <p>
+            {user?.arcade.filter((k) =>
+              k.startsWith(selected ? "venture/" : "flight/"),
+            ).length || 0}{" "}
+            / 12 arcade stages
+          </p>
+        ) : null}
         <p>{l.description}</p>
         {selected < 3 ? (
           <>
             <p>
-              No prerequisites ·{" "}
+              Intro ·{" "}
               {user?.done.includes(l.id)
                 ? "Challenge cleared"
                 : "Challenge pending"}
@@ -144,7 +161,26 @@ export default function Page() {
       window.removeEventListener("hashchange", route);
     };
   }, []);
-  const lab = labs.find((l) => l.id === page);
+  const [route, variant] = page.split("/");
+  const lab = labs.find((l) => l.id === route);
+  const number =
+    /^\d{1,4}$/.test(variant) && +variant > 0 && +variant <= 1000
+      ? +variant
+      : nextMission(user);
+  const sql = route === "sql";
+  const tutorial = sql && variant === "tutorial";
+  useEffect(() => {
+    if (ready && sql && !tutorial && variant !== String(number)) {
+      history.replaceState(null, "", "#sql/" + number);
+      setPage("sql/" + number);
+    }
+  }, [ready, sql, tutorial, variant, number]);
+  const arcade = !sql && variant === "arcade";
+  const shareRoute = sql
+    ? tutorial
+      ? "sql/tutorial"
+      : "sql/" + number
+    : route + (arcade ? "/arcade" : "");
   const next =
     labs.find(
       (l) =>
@@ -187,7 +223,7 @@ export default function Page() {
         {nav.map(([key, title, Icon]) => (
           <a
             key={key}
-            href={"#" + (key === "play" ? next.id : key)}
+            href={"#" + (key === "play" ? "sql/" + nextMission(user) : key)}
             aria-current={
               key === page ||
               (key === "play" && lab) ||
@@ -221,21 +257,60 @@ export default function Page() {
                 type="button"
                 onClick={async () => {
                   try {
-                    const url = new URL("/#" + lab.id, location.origin).href;
+                    const url = new URL("/#" + shareRoute, location.origin)
+                      .href;
                     if (navigator.share) await navigator.share({ url });
                     else {
                       await navigator.clipboard.writeText(url);
                       msg("Link copied");
                     }
                   } catch {
-                    msg("Lab link: " + location.origin + "/#" + lab.id);
+                    msg("Lab link: " + location.origin + "/#" + shareRoute);
                   }
                 }}
               >
                 <Share2 size={16} /> Share lab
               </button>
             </div>
-            <Lab key={page} id={page} user={user} update={setUser} />
+            {sql && !tutorial ? (
+              <Campaign
+                key={page}
+                number={number}
+                user={user}
+                update={setUser}
+              />
+            ) : (
+              <>
+                <div className="modeBar">
+                  {sql ? (
+                    <a className="link" href="#sql">
+                      ← Back to campaign
+                    </a>
+                  ) : (
+                    <>
+                      <a
+                        href={"#" + route}
+                        aria-current={!arcade ? "page" : undefined}
+                      >
+                        Experiment
+                      </a>
+                      <a
+                        href={"#" + route + "/arcade"}
+                        aria-current={arcade ? "page" : undefined}
+                      >
+                        {route === "gravity" ? "Last burn" : "Market rush"} · 12
+                        stages
+                      </a>
+                    </>
+                  )}
+                </div>
+                {arcade ? (
+                  <Arcade key={page} id={route} user={user} update={setUser} />
+                ) : (
+                  <Lab key={page} id={route} user={user} update={setUser} />
+                )}
+              </>
+            )}
           </>
         ) : page === "skills" ? (
           <Skills user={user} />
@@ -286,25 +361,23 @@ export default function Page() {
                         <b>
                           {user.done.length} / {labs.length} labs
                         </b>
-                        <p>Challenges cleared</p>
+                        <p>
+                          {user.done.length === labs.length
+                            ? "Explorer unlocked"
+                            : "Intro challenges"}
+                        </p>
                       </div>
                       <div>
                         <b>
-                          {user.done.length === labs.length
-                            ? "Explorer unlocked"
-                            : 100 -
-                              (user.xp % 100) +
-                              " XP to level " +
-                              (user.level + 1)}
+                          {100 -
+                            (user.xp % 100) +
+                            " XP to level " +
+                            (user.level + 1)}
                         </b>
                         <progress
                           aria-label="Level progress"
                           max={100}
-                          value={
-                            user.done.length === labs.length
-                              ? 100
-                              : user.xp % 100
-                          }
+                          value={user.xp % 100}
                         />
                       </div>
                     </div>
@@ -323,13 +396,19 @@ export default function Page() {
                     const q = String(
                       new FormData(e.currentTarget).get("topic"),
                     );
-                    const match = /sql|data|join|table/i.test(q)
-                      ? "sql"
-                      : /gravity|fall|moon|physics|drop/i.test(q)
-                        ? "gravity"
-                        : /profit|business|price|money/i.test(q)
-                          ? "business"
-                          : "";
+                    const match = /window|lag\b|lead\b/i.test(q)
+                      ? "sql/801"
+                      : /join/i.test(q)
+                        ? "sql/501"
+                        : /group by/i.test(q)
+                          ? "sql/401"
+                          : /sql|data|table/i.test(q)
+                            ? "sql"
+                            : /gravity|fall|moon|physics|drop/i.test(q)
+                              ? "gravity"
+                              : /profit|business|price|money/i.test(q)
+                                ? "business"
+                                : "";
                     if (match) location.hash = match;
                     else
                       msg("No matching lab yet. Try gravity, profit or SQL.");
@@ -353,7 +432,18 @@ export default function Page() {
                 </a>
               )}
             </div>
+            <Expedition user={user} />
             <Library user={user} />
+            <div className="arcadeLinks">
+              <a href="#gravity/arcade">
+                <span>01　/　Precision</span>Last burn ↗
+                <small>Brake a falling spacecraft before impact.</small>
+              </a>
+              <a href="#business/arcade">
+                <span>02　/　Strategy</span>Market rush ↗
+                <small>Manage five days of stock, ads and cash.</small>
+              </a>
+            </div>
             <p>
               {!user && "Experiment freely as a guest. "}
               {ready && !user && (

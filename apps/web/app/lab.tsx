@@ -27,8 +27,8 @@ function Range({
     </label>
   );
 }
-type Data = { columns: string[]; rows: (number | string | null)[][] };
-function Table({ data }: { data: Data }) {
+export type Data = { columns: string[]; rows: (number | string | null)[][] };
+export function Table({ data }: { data: Data }) {
   return (
     <div className="overflow-auto">
       <table>

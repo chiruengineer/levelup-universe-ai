@@ -182,3 +182,105 @@ def test_profit_and_join():
     ]
     fixed = "select name,case name when 'Ada' then 55 when 'Kai' then 45 else 10 end from customers join orders on customer_id=id group by name"
     assert not evaluate(Attempt(lab="sql", step=3, answer=fixed))["correct"]
+
+
+def test_full_campaign():
+    from campaign import TOTAL, Submission, brief, contract, grade
+
+    prompts = set()
+    assert TOTAL >= 1000
+    for n in range(1, TOTAL + 1):
+        m = brief(n)
+        assert m["prompt"] not in prompts and m["target"]["rows"], n
+        prompts.add(m["prompt"])
+        result = grade(Submission(number=n, sql=contract(n).solution))
+        assert result["correct"], n
+
+
+def test_campaign_scoring(client):
+    def solve(sql, n=1):
+        r = client.post("/api/campaign", json={"sql": sql, "number": n})
+        assert r.is_success, r.text
+        return r.json()
+
+    query = "SELECT name FROM stations"
+    assert solve(query)["award"] == 0
+    client.post("/api/register", json=account)
+    client.post("/api/profile", json=profile)
+    assert solve("SELECT zone FROM stations")["award"] == 0
+    assert solve(query)["award"] == 20
+    assert solve(query + " -- JOIN WITH OVER UNION")["award"] == 0
+    alt = "WITH x AS (SELECT name FROM stations) SELECT name FROM x"
+    assert solve(alt)["award"] == 5
+    assert solve(alt)["award"] == 0
+    assert client.get("/api/campaign/1").json()["methods"] == ["CTE"]
+    joined = "select shipments.id,stations.name from stations join shipments on site_id=stations.id"
+    assert solve(joined, 501)["award"] == 50
+    assert solve(joined, 501)["award"] == 0
+    assert (
+        solve(
+            "select id,(select name from stations where id=site_id) from shipments", 501
+        )["award"]
+        == 5
+    )
+    state = client.get("/api/me").json()
+    assert sorted(state["clears"]) == [1, 501] and state["xp"] == 80
+    assert client.get("/api/campaign/1001").status_code == 422
+    assert (
+        client.post(
+            "/api/campaign", json={"number": 2, "sql": "delete from shipments"}
+        ).status_code
+        == 400
+    )
+
+
+def test_all_arcade_stages():
+    import math
+
+    import arcade
+
+    for stage in range(1, 13):
+        f = arcade.flight(stage)
+        impact = math.sqrt(2 * f["height"] / f["g"]) * 1000
+
+        def land(t, stage=stage):
+            return arcade.score(arcade.Flight(game="flight", stage=stage, burn=int(t)))
+
+        assert not land(0)["correct"]
+        assert land(impact * 0.99)["correct"]
+        assert land(impact + 1)["late"]
+        cash = 500
+        turns = []
+        for d in arcade.market(stage)["days"]:
+            gain, price, stock = max(
+                ((p - d["cost"]) * v - 100, p, v)
+                for p in range(5, 41)
+                for v in range(81)
+                if v * d["cost"] + 100 <= cash and v <= d["demand"] - 3 * p + 20
+            )
+            turns.append(arcade.Turn(stock=stock, price=price, ads=100))
+            cash += gain
+        r = arcade.score(arcade.Venture(game="venture", stage=stage, turns=turns))
+        assert r["correct"] and r["history"][-1]["cash"] == cash
+
+
+def test_arcade_ledger(client):
+    client.post("/api/register", json=account)
+    client.post("/api/profile", json=profile)
+    for award in [30, 0]:
+        r = client.post(
+            "/api/arcade", json={"game": "flight", "stage": 1, "burn": 9600}
+        )
+        assert r.json()["award"] == award
+    assert (
+        client.post(
+            "/api/arcade",
+            json={
+                "game": "venture",
+                "stage": 1,
+                "turns": [{"price": 5, "stock": 80, "ads": 100}],
+            },
+        ).status_code
+        == 400
+    )
+    assert client.get("/api/me").json()["arcade"] == ["flight/1"]

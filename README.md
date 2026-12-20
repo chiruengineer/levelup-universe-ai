@@ -4,7 +4,17 @@ Play. Learn. Evolve.
 [Desktop screenshot](docs/desktop.webp) · [Mobile screenshot](docs/mobile.webp)
 
 
-Try a gravity experiment, run a fictional factory, or join SQL tables. Guests can try every lab. Create an account and save a profile before solving challenges to earn XP. Open Skill Tree to inspect progress. Topic search matches keywords against three curated lessons. No AI key, subscription or GPU is required.
+Write SQL across 1,000 missions, land a spacecraft or run a five-day shop. Guests can try every lab. Create an account and save a profile before solving challenges to earn XP. Open Skill Tree to inspect progress. Topic search matches keywords against three curated lessons. No AI key, subscription or GPU is required.
+
+## Play
+
+- Open **Play** or `/#sql/1` to start the campaign. Pick a tier and range to jump ahead. Mission 501 teaches joins, 801 starts windows, and 1000 combines grouping and ranking. The original four exercises remain at `/#sql/tutorial`.
+- Use the editor or tap SQL tokens. Run with Ctrl/Command + Enter. Compare Output with Target. A correct answer must work on two unseen datasets too. Every ten distinct clears advance your SQL level.
+- Try **Last burn** at `/#gravity/arcade`. Launch, then brake once in the green window. For untimed play, plan a burn in milliseconds.
+- Try **Market rush** at `/#business/arcade`. Choose stock, price and advertising. Close five days above the target. The violet bar forecasts cash and inventory carries over.
+- A registered profile saves clears, method bonuses and XP. Guest practice marks last within the browser tab. Shared links require the recipient to have access to the running app.
+
+[SQL campaign](docs/sql-campaign.webp) · [Last burn](docs/last-burn.webp) · [Market rush](docs/market-rush.webp)
 
 ## Get the code
 

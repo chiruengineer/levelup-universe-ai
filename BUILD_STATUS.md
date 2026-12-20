@@ -1,14 +1,29 @@
-# Build status — first playable release
+# Build status — SQL campaign and arcade
+
+## Current release
+
+- Play opens 1,000 SQL missions built from 100 exercise patterns across ten fictional datasets. Difficulty moves from projection through joins, nested queries, windows and multi-stage ranking. Each group of ten ends with a higher-value mission. All tiers are accessible for practice.
+- SQL level rises every ten unique clears. Profile XP rises with difficulty, with one extra 5 XP award per recognized method per mission. Every SQL submission gets at most one technique classification. Repeating a paid approach adds nothing. See ARCHITECTURE.md for scoring.
+- Last burn has twelve timed or manually planned landing challenges. Market rush has twelve five-day inventory, cash and advertising challenges. Each stage has a 30 XP first-clear reward. The original experiments and quick tutorial remain available.
+- New interface elements include an orbital mission map, rank progress, touch SQL tokens, hints, output tabs, animated rewards, a flight meter and a live shop forecast. [Campaign](docs/sql-campaign.webp) · [Last burn](docs/last-burn.webp) · [Market rush](docs/market-rush.webp)
+
+## Current verification
+
+- 27 backend tests passed. Every campaign prompt was unique and every reference answer passed on three fixtures with a nonempty visible target. Automated checks cover duplicate rewards, method bonuses, account isolation, SQL limits and a winning strategy for all 24 arcade stages. One existing TestClient deprecation warning remains.
+- All 9 Playwright tests passed against SQLite and again against the Docker Compose PostgreSQL stack. Chromium covered touch-sized token entry, progress, method replay, advanced navigation, both arcade modes, the legacy labs, onboarding, login and sharing.
+- Reviewed new screens at desktop and mobile sizes. Checked for horizontal overflow at 360, 390, 768 and 1440 CSS pixels. Next production build, TypeScript, Biome, Ruff and Alembic checks on both databases passed. Tested mission 501 via port 3000 on the machine’s non-loopback address.
+- No model, hosted inference or paid service is required. The catalog is generated deterministically. Techniques repeat across worlds. Method detection is heuristic. Checks compare results rather than proving semantic equivalence for every possible input. The SQL subset excludes data modification. Guests only retain practice markers in the current tab. Arcade timings are educational and self-reported. Stages can be replayed but an unfinished run is not restored after a reload.
+
 
 ## Delivered in A and B
 
 - Next.js, React, strict TypeScript, Tailwind, locally bundled typography, responsive navigation, web manifest and original orbital art. The landing experiment changes the orbital radius and period.
-- Guest Gravity Lab, Business Tycoon and SQL Playground. Each includes controls, a reset, feedback and a scored challenge. SQL has four selectable lessons. Shared lab URLs contain no user data.
+- Guest Gravity Lab, Business Tycoon and SQL Playground. Each includes controls, a reset, feedback and a scored challenge. The quick tutorial has four selectable lessons. Shared lab URLs contain no user data.
 - FastAPI, Pydantic, SQLAlchemy and Alembic. SQLite works for local development. Compose provides PostgreSQL. Self-contained services run on CPU.
 - Registration, login, onboarding, profile editing, hashed session storage, sign-out and account deletion. Progress survives reloads. The server awards 50 XP once per lab and derives level and mastery from saved rewards. Completing all three unlocks the Explorer badge.
-- Curated topic matching, a recommendation based on favorite subject and incomplete labs, and a branch view of the skills. Current progress is capped at 150 XP.
+- Curated topic matching, a recommendation based on favorite subject and incomplete labs, and a branch view of the skills. The introductory challenges alone are worth 150 XP.
 
-## QA and fixes
+## Earlier foundation QA and fixes
 
 Review against the original requirements covered the first three playable labs, navigation, account lifecycle, API, database models and migrations, setup, CI and documentation. A and B remain the working scope. The product is suitable for private testing. Public launch needs the controls in SECURITY.md and broader testing.
 
@@ -18,7 +33,7 @@ Review against the original requirements covered the first three playable labs, 
 - Shared links include only the origin and lab route. Home separates mastery and level progress from Explore. SQL practice now has a next-mission control. No dead controls were observed on the tested paths.
 - [Mobile dashboard](docs/dashboard.webp) · [Desktop Gravity Lab](docs/gravity.webp)
 
-## Verification
+## Earlier foundation verification
 
 | Check | Observed result |
 | --- | --- |
@@ -42,4 +57,4 @@ Setup commands and troubleshooting are in README.md. See ARCHITECTURE.md for the
 
 The system requires the API even without AI. No live model, arbitrary topic generation, advanced skill graph, full offline cache, sound, light mode, translated lessons, recovery email, payments or administrator tools are included. Language, target and goal are saved preferences. Attempts and in-progress control settings are not saved. An open session expires after seven days. A fixed exercise can be solved by guessing.
 
-Next, define ExperienceSpec v1 in Pydantic, export JSON Schema and migrate the three curated definitions to it. Validate template bounds, reject unknown keys and unsafe fields, and test the renderer without a model before adding an optional provider. Keep these account and reward tests green. See PRODUCT_ROADMAP.md for subsequent milestones.
+Next, add multi-table case studies and adaptive review based on missed concepts. Then define ExperienceSpec v1 in Pydantic, export JSON Schema and migrate the three curated definitions to it. Validate template bounds, reject unknown keys and unsafe fields, and test the renderer without a model before adding an optional provider. Keep these account and reward tests green. See PRODUCT_ROADMAP.md for subsequent milestones.
