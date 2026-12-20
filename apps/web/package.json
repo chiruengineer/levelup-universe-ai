@@ -1,0 +1,29 @@
+{
+  "name": "levelup",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "start": "next start",
+    "dev": "next dev --webpack",
+    "check": "tsc --noEmit",
+    "lint": "biome lint app --diagnostic-level=error",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "lucide-react": "1.94.0",
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "prettier": "3.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

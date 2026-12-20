@@ -1,0 +1,11 @@
+# Optional build-time CA bundle for a managed Linux development network.
+services:
+  api:
+    build:
+      secrets: [ca]
+  web:
+    build:
+      secrets: [ca]
+secrets:
+  ca:
+    file: /etc/ssl/certs/ca-certificates.crt
